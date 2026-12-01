@@ -1,0 +1,5 @@
+cohort,scaling,n_variants,n_test,n_control,mean_log2_ratio_test,mean_log2_ratio_control,observed_test,expected_test,difference_in_mean_log2_ratio,n_permutations,p_one_sided
+discovery (fit in sample),scale-free (expectations rescaled to the observed total),15,2,13,2.2111217307837725,-0.2824465290102302,6.0,0.45343540345923383,2.4935682597940025,105.0,0.009523809523809525
+discovery (fit in sample),raw (absolute expected counts),15,2,13,1.695900962553496,-0.654996397530362,6.0,1.0894516576279232,2.350897360083858,105.0,0.009523809523809525
+external post-ARPI mCRPC,scale-free (expectations rescaled to the observed total),15,2,13,0.5276830499409355,0.11551118161965308,2.0,0.5605971986266914,0.41217186832128244,105.0,0.2571428571428571
+external post-ARPI mCRPC,raw (absolute expected counts),15,2,13,-0.02752873400129946,-0.26920887485013456,2.0,1.3145623163816278,0.2416801408488351,105.0,0.3142857142857143

@@ -1,0 +1,9 @@
+statistic,observed,predicted
+share of observations in top 1 alleles,0.4519230769230769,0.16879222457545645
+share of observations in top 3 alleles,0.75,0.3732206506790348
+share of observations in top 5 alleles,0.8173076923076923,0.460068726984284
+share of observations in top 10 alleles,0.9230769230769231,0.5476558733485146
+share of observations in top 25 alleles,1.0,0.7024086101812397
+distinct SNVs carrying 90% of patients,9.0,98.0
+patients carrying L702H,47.0,12.647260358034638
+patients carrying H875Y,25.0,0.47391776749063563

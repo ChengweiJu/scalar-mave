@@ -1,0 +1,6 @@
+quantity,value
+coding positions compared,875
+positions discordant with hg38,1
+scored SNVs compared,2622
+SNVs with discordant protein label,6
+codon of every discordance,878

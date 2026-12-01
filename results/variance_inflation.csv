@@ -1,0 +1,7 @@
+specification,term,vif
+raw scores,q_log_mu,1.004200935492554
+raw scores,q_function,3.2647223113581623
+raw scores,q_enz,3.267624836514302
+function-adjusted (primary),q_log_mu,1.0039407129339324
+function-adjusted (primary),q_function,1.0050068037754694
+function-adjusted (primary),q_enz_resid,1.0022854997560589

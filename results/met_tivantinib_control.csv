@@ -1,0 +1,3 @@
+group,n_inhibitors,median_fold_attenuation_within,min_fold_within,max_fold_within,median_fold_attenuation_cross,pearson_r_with_dmso_plusEx14,mannwhitney_p_vs_tivantinib
+"10 ATP-competitive MET TKIs (Types I, Ib, I.5, II)",10,1.981451664493004,1.5199312929789996,2.6215541452421287,1.6470395361668162,0.6032501540856315,4.773912456972657e-07
+Tivantinib negative control (Type III microtubule/cytotoxic),1,1.309418033100366,1.309418033100366,1.309418033100366,1.1554639690690482,0.922387590918348,1.0

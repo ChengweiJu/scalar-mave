@@ -1,0 +1,4 @@
+consequence,n_snvs,snvs_observed,observations_all,observations_enz,mean_function_score,mean_enz_score
+missense,1940,27,270,104,-2.642356549596207,1.6803959638036083
+nonsense,106,1,1,0,-4.879284942816671,2.828238482103774
+synonymous,570,0,0,0,-0.13137351577114587,0.06499271796842104

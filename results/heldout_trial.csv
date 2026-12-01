@@ -1,0 +1,4 @@
+model,heldout_n_aa_changes,heldout_n_observed,heldout_n_patients,heldout_auc,heldout_recall_at_10,heldout_recall_at_25,heldout_recall_at_50,heldout_spearman_observed
+mutation_only,1717.0,4.0,34.0,0.7725481611208406,0.0,0.0,0.0,-0.6000000000000001
+invitro_only,1717.0,4.0,34.0,0.9940163455925278,0.75,0.75,1.0,-0.7999999999999999
+joint,1717.0,4.0,34.0,0.9959136018680677,0.75,0.75,1.0,-0.7999999999999999

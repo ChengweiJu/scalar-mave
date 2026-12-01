@@ -1,0 +1,33 @@
+study,name,n_patients,has_os,has_pfs,survival_fields,ar_carriers
+msk_met_2021,"MSK MetTropism (MSK, Cell 2021)",25775,True,False,OS_MONTHS;OS_STATUS,692
+prostate_msk_2024,"Prostate Cancer (MSK, Clin Cancer Res 2024)",2260,True,True,OS_MONTHS;OS_STATUS;PFS_MONTHS;PFS_STATUS;SOMATIC_STATUS,93
+prad_su2c_2019,"Metastatic Prostate Adenocarcinoma (SU2C/PCF Dream Team, PNAS 2019)",444,True,False,ABI_ENZA_EXPOSURE_STATUS;OS_MONTHS;OS_STATUS;RAF1_BRAF_STATUS;SOMATIC_STATUS;TAXANE_EXPOSURE_STATUS,58
+prad_pik3r1_msk_2021,"Prostate Adenocarcinoma (MSK, Clin Cancer Res. 2022)",1417,True,False,OS_MONTHS;OS_STATUS;PIK3R1_LOSS_STATUS;PIK3R1_STATUS;SOMATIC_STATUS,53
+prad_mcspc_mskcc_2020,"Metastatic castration-sensitive prostate cancer (MSK, Clin Cancer Res 2020)",424,True,False,OS_SMP_MONTHS;SMP_CRPC_MONTHS;SOMATIC_STATUS;SURVIVAL_STATUS,9
+prad_msk_2025,"Prostate Adenocarcinoma (MSK, 2025)",120,True,False,OS_MONTHS;OS_STATUS;SOMATIC_STATUS,7
+prad_organoids_msk_2022,"Prostate Cancer (MSK, Science 2022)",47,True,False,OS_MONTHS;OS_STATUS;SOMATIC_STATUS,7
+prad_mskcc,"Prostate Adenocarcinoma (MSK, Cancer Cell 2010)",240,True,True,DFS_MONTHS;DFS_STATUS;OS_MONTHS;OS_STATUS;SOMATIC_STATUS,6
+prad_mich,"Metastatic Prostate Adenocarcinoma (MCTP, Nature 2012)",121,True,False,ETS_RAF_SPINK1_STATUS;OS_MONTHS;OS_STATUS;SOMATIC_STATUS,5
+prad_tcga,"Prostate Adenocarcinoma (TCGA, Firehose Legacy)",501,True,True,DFS_MONTHS;DFS_STATUS;OS_MONTHS;OS_STATUS;SOMATIC_STATUS;TUMOR_STATUS,3
+prad_tcga_gdc,"Prostate Adenocarcinoma (TCGA GDC, 2025)",501,True,True,DFS_MONTHS;DFS_STATUS;OS_MONTHS;OS_STATUS;VITAL_STATUS,2
+prad_cpcg_2017,"Prostate Adenocarcinoma (CPC-GENE, Nature 2017)",477,True,True,DFS_MONTHS;DFS_STATUS;OS_MONTHS;OS_STATUS;SOMATIC_STATUS;TUMOR_STATUS;VITAL_STATUS,2
+prad_tcga_pan_can_atlas_2018,"Prostate Adenocarcinoma (TCGA, PanCancer Atlas)",494,True,True,DFS_MONTHS;DFS_STATUS;DSS_MONTHS;DSS_STATUS;OS_MONTHS;OS_STATUS;PERSON_NEOPLASM_CANCER_STATUS;PFS_MONTHS;PFS_STATUS;SOMATIC_STATUS,2
+prad_fhcrc,"Prostate Adenocarcinoma (Fred Hutchinson CRC, Nat Med 2016)",176,False,False,SOMATIC_STATUS,0
+nepc_wcm_2016,"Neuroendocrine Prostate Cancer (Multi-Institute, Nat Med 2016)",114,False,False,SOMATIC_STATUS,0
+prad_broad,"Prostate Adenocarcinoma (Broad/Cornell, Nat Genet 2012)",123,False,False,SOMATIC_STATUS;TMPRSS2_ERG_FUSION_STATUS,0
+prad_msk_mdanderson_2023,"Prostate Cancer MDA PCa PDX (MD Anderson, Clin Cancer Res 2024)",88,False,False,HORMONE_THERAPY_STATUS;SOMATIC_STATUS,0
+prad_msk_stopsack_2021,"Race Differences in Prostate Cancer (MSK, 2021)",2069,False,False,SOMATIC_STATUS;VITAL_STATUS,0
+prad_cdk12_mskcc_2020,"Prostate Adenocarcinoma (MSK, Eur Urol 2020)",1465,False,False,SOMATIC_STATUS,0
+prad_msk_2019,"Prostate Cancer (MSK, Cell Metab 2020)",18,False,False,SOMATIC_STATUS,0
+prad_mskcc_2017,"Prostate Cancer (MSK, JCO Precis Oncol 2017)",504,False,False,SOMATIC_STATUS,0
+prad_eururol_2017,"Prostate Adenocarcinoma (SMMU, Eur Urol 2017)",65,False,False,SOMATIC_STATUS,0
+prad_broad_2013,"Prostate Adenocarcinoma (Broad/Cornell, Cell 2013)",82,False,False,SOMATIC_STATUS,0
+prad_mskcc_2014,"Prostate Adenocarcinoma (MSK, PNAS 2014)",104,True,True,DFS_MONTHS;DFS_STATUS;FOLLOW_UP_TIME_MONTHS;METS_FREE_TIME_MONTHS;OS_MONTHS;OS_STATUS;SOMATIC_STATUS,0
+mpcproject_broad_2021,"The Metastatic Prostate Cancer Project (Provisional, June 2021)",123,False,False,CALC_TIME_TO_METS_DX_MONTHS,0
+prad_p1000,"Prostate Adenocarcinoma (MSK/DFCI, Nature Genetics 2018)",1013,False,False,SOMATIC_STATUS,0
+prad_tcga_pub,"Prostate Adenocarcinoma (TCGA, Cell 2015)",333,False,False,ERG_STATUS;ETV1_STATUS;ETV4_STATUS;FLI1_STATUS;SOMATIC_STATUS,0
+prad_su2c_2015,"Metastatic Prostate Cancer (SU2C/PCF Dream Team, Cell 2015)",150,False,False,ABI_ENZA_EXPOSURE_STATUS;SOMATIC_STATUS,0
+prostate_pcbm_swiss_2019,"Prostate Cancer Brain Metastases (Bern, Nat Commun. 2022)",168,False,False,,0
+prad_mskcc_cheny1_organoids_2014,"Prostate Adenocarcinoma Organoids (MSK, Cell 2014)",12,False,False,SOMATIC_STATUS,0
+prostate_dkfz_2018,"Prostate Cancer (DKFZ, Cancer Cell 2018)",324,False,False,BCR_STATUS;ETS_STATUS;SOMATIC_STATUS,0
+prad_idhmut_msk_2025,"Prostate Cancer-IDH Driver Mutant Cohort (MSK, 2024)",99,True,False,OS_MONTHS;OS_STATUS;SOMATIC_STATUS,0

@@ -1,0 +1,7 @@
+cohort,group,gamma,n_variants,observed_total,expected_total_uncorrected,expected_total_corrected,mae_uncorrected,mae_corrected,n_variants_improved,n_variants_worsened,verdict
+discovery (fit in sample),"anchor: steroid gain, established hotspot",3.987816484905698,2,72.0,13.121178125525264,403.59081325912064,29.43941093723737,165.79540662956032,1,1,correction hurts
+discovery (fit in sample),control: no non-canonical steroid gain,3.987816484905698,13,11.0,39.75578900594059,39.755789005940585,2.2119837696877367,2.2119837696877367,0,0,no change by construction
+discovery (fit in sample),"test: steroid gain, not a hotspot",3.987816484905698,2,6.0,1.0894516576279232,18.237261378406547,2.4552741711860384,6.847905438834282,1,1,correction hurts
+external post-ARPI mCRPC,"anchor: steroid gain, established hotspot",3.987816484905698,2,100.0,24.681872099049027,1635.3263313724615,37.659063950475485,768.0376395720177,1,1,correction hurts
+external post-ARPI mCRPC,control: no non-canonical steroid gain,3.987816484905698,13,35.0,85.4479220935867,85.44792209358668,4.034298684627156,4.034298684627155,0,0,no change by construction
+external post-ARPI mCRPC,"test: steroid gain, not a hotspot",3.987816484905698,2,2.0,1.3145623163816278,22.945207477170516,0.7983218607787174,10.472603738585258,0,2,correction hurts

@@ -1,0 +1,4 @@
+reduced_model,dropped_terms,df,wald_chi2,p_value
+intercept,"q_log_mu,q_function,q_enz_resid",3.0,76.57164324271574,1.668082687773778e-16
+mutation_only,"q_function,q_enz_resid",2.0,16.509491179690723,0.0002600216685497644
+invitro_only,q_log_mu,1.0,5.741346558624591,0.016570084367256835

@@ -1,0 +1,6 @@
+comparison,n_unseen,median_unseen,n_seen,median_seen,mannwhitney_p
+"distance to ligand, all modelled variants",1649,13.45,26,6.8875,4.4848629323235486e-07
+"distance to residue 878, top 50 ranked",29,13.53,16,5.1305,0.0004207942422028183
+"distance to residue 878, top 100 ranked",69,14.234,18,5.1305,9.234819144364093e-05
+"distance to residue 878, top 200 ranked",145,15.049,18,5.1305,5.887673814529338e-06
+"distance to ligand, top 100 ranked",69,10.156,18,4.184,0.00014178031672295905

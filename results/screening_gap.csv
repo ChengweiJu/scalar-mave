@@ -1,0 +1,7 @@
+quantity,value
+SNVs at codon 878 excluded from modelling,9.0
+codon 878 patient-allele observations (all patients),83.0
+codon 878 patient-allele observations (enzalutamide-exposed),12.0
+codon 878 patient-allele observations (abiraterone only),35.0
+codon 878 patient-allele observations (held-out trial),2.0
+share of all AR LBD patient-variant observations lost,0.2344632768361582

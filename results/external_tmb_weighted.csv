@@ -1,0 +1,3 @@
+check,n_observed_alleles,spearman_rho,spearman_p,unseen_positive_alleles,unseen_auc,unseen_top50_hits
+Unweighted external counts,36,0.5259545901778113,0.0009858573768906406,22,0.7018116533376857,5
+"Inverse-TMB weighted external counts (1 / max(TMB, 1))",36,0.5146717140931872,0.0013201940223146092,20,0.740824865511058,5

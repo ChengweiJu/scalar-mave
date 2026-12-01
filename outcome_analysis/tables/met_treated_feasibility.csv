@@ -1,0 +1,11 @@
+quantity,value
+MET-mutant lung patients,372
+with any MET inhibitor recorded,103
+inhibitor started before the sequenced sample,8
+inhibitor started only after the sequenced sample,95
+"kinase-domain missense calls, all patients",29
+kinase-domain missense calls in post-inhibitor samples,4
+"established resistance codon, post-inhibitor patients",3/8
+"established resistance codon, other patients",11/364
+"Fisher odds ratio, resistance codon by prior exposure",19.25
+Fisher P,0.00214

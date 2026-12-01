@@ -1,0 +1,27 @@
+test,group_1_events,group_1_n,group_2_events,group_2_n,rate_1,rate_2,effect,effect_name,p_value,note
+emergence: AR-directed versus taxane,18,275,4.0,97.0,0.06545454545454546,0.041237113402061855,1.6284046692607004,odds ratio,0.46249492740223197,intervals with at least one event
+emergence: AR-directed versus no new agent,18,275,13.0,183.0,0.06545454545454546,0.07103825136612021,0.9158934450763244,odds ratio,0.8506465483210917,intervals with at least one event
+clearance: AR-directed versus taxane,19,275,4.0,97.0,0.06909090909090909,0.041237113402061855,1.7255859375,odds ratio,0.46293007164562133,intervals with at least one event
+clearance: AR-directed versus no new agent,19,275,4.0,183.0,0.06909090909090909,0.02185792349726776,3.3212890625,odds ratio,0.027746743773710683,intervals with at least one event
+T878A emerges: abiraterone versus enzalutamide class,5,132,1.0,139.0,0.03787878787878788,0.007194244604316547,5.433070866141732,odds ratio,0.11247106022226061,intervals in which it newly appears
+L702H emerges: abiraterone versus enzalutamide class,5,132,6.0,139.0,0.03787878787878788,0.04316546762589928,0.8727034120734908,odds ratio,1.0,intervals in which it newly appears
+H875Y emerges: abiraterone versus enzalutamide class,0,132,2.0,139.0,0.0,0.014388489208633094,0.0,odds ratio,0.4984829848298483,intervals in which it newly appears
+drug advantage of emergent alleles: enzalutamide class versus every other interval,15,8,22.0,18.0,6.739578202192704,8.554250012923628,-1.8146718107309239,difference in medians,0.5238,"interval labels permuted 20000 times; events, then intervals, in each arm"
+drug advantage of emergent alleles: abiraterone versus every other interval,8,7,29.0,19.0,8.554250012923628,6.739578202192704,1.8146718107309239,difference in medians,0.50685,"interval labels permuted 20000 times; events, then intervals, in each arm"
+drug advantage of emergent alleles: taxane versus every other interval (negative control),5,4,32.0,22.0,8.554250012923628,8.554250012923628,0.0,difference in medians,1.0,"interval labels permuted 20000 times; events, then intervals, in each arm"
+drug advantage of emergent alleles: AR-directed versus taxane or no new agent,22,14,15.0,12.0,8.554250012923628,6.739578202192704,1.8146718107309239,difference in medians,0.57395,"interval labels permuted 20000 times; events, then intervals, in each arm"
+"emergent versus already present, all intervals",37,26,74.0,46.0,8.554250012923628,3.0626171517653655,5.491632861158262,difference in medians,0.03720123976915521,"Mann-Whitney two-sided on per-patient medians; events, then patients"
+"emergent versus already present, AR-directed intervals",22,14,32.0,26.0,8.554250012923628,2.0090415856986374,6.54520842722499,difference in medians,0.017707689700621244,"Mann-Whitney two-sided on per-patient medians; events, then patients"
+"emergent versus already present, hotspots set aside",14,10,20.0,16.0,3.0626171517653655,6.711574479170794,-3.6489573274054288,difference in medians,0.286000454090655,"Mann-Whitney two-sided on per-patient medians; events, then patients"
+"growth between draws, dominant alleles",53,36,,,0.0,0.4444444444444444,1.0,median fold change,0.9053327102078165,"Wilcoxon signed-rank against no change, per-patient medians; rate_2 is the share of patients in whom the clone grew"
+"growth between draws, other alleles",8,5,,,-0.0823211357585118,0.4,0.9445367690514092,median fold change,0.625,"Wilcoxon signed-rank against no change, per-patient medians; rate_2 is the share of patients in whom the clone grew"
+"growth between draws, dominant versus other",53,36,8.0,5.0,0.0,-0.0823211357585118,1.0587200337412932,ratio of median fold changes,0.4129353888980789,Mann-Whitney two-sided on per-patient median log2 change
+"share of tumour at first detection, dominant versus other",36,29,16.0,11.0,0.1792,0.20043103448275862,0.8940731182795699,ratio of medians,0.855785433312348,"Mann-Whitney two-sided on per-patient medians; events, then patients"
+"codon 742 lost across AR-directed intervals, versus other alleles",6,6,10.0,20.0,1.0,0.5,inf,odds ratio,0.053207661903314094,"patients losing the allele, of patients carrying it"
+"dominant alleles lost, versus other alleles",11,44,11.0,16.0,0.25,0.6875,0.15151515151515152,odds ratio,0.005139110604653661,"patients losing the allele, of patients carrying it"
+"dominant alleles lost, versus other alleles, codon 742 set aside",11,44,4.0,9.0,0.25,0.4444444444444444,0.4166666666666667,odds ratio,0.25201304725679435,"patients losing the allele, of patients carrying it"
+"modelled dominant hotspots (L702H/H875Y) lost, versus other modelled alleles (codon 878 excluded)",10,36,11.0,15.0,0.2777777777777778,0.7333333333333333,0.13986013986013987,odds ratio,0.004440901396751504,patients losing the allele among modelled non-878 alleles
+"tracked clinical top-3 modelled alleles (L702H/H875Y/V716M) lost, versus other modelled alleles",12,38,9.0,11.0,0.3157894736842105,0.8181818181818182,0.10256410256410256,odds ratio,0.004901458485328382,patients losing the allele aligned with Fig. 5f tracked top-3
+L702H retained to the next draw,21,22,,,0.9545454545454546,,,share of intervals,,intervals in which the allele was present at the start
+T878A retained to the next draw,12,13,,,0.9230769230769231,,,share of intervals,,intervals in which the allele was present at the start
+H875Y retained to the next draw,20,30,,,0.6666666666666666,,,share of intervals,,intervals in which the allele was present at the start

@@ -1,0 +1,7 @@
+cohort,patients,samples,patients_informative
+discovery_all,1995,3399.0,1316
+discovery_enz_class,698,1073.0,452
+discovery_abi_only,421,561.0,248
+discovery_abiraterone_any,552,853.0,358
+discovery_enz_no_steroid,569,781.0,346
+heldout_a031201,873,,621

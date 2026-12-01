@@ -1,0 +1,11 @@
+population,n,note
+randomised patients with a cfDNA sample,873,every subject in Supplementary Data 2
+cfDNA samples,1207,"1,207 draws across both timepoints"
+ctDNA-positive samples,790,"draws, not patients: the detection opportunities"
+ctDNA-positive patients (any timepoint),621,the manuscript's 621 denominator
+baseline samples,776,
+progression samples,431,
+patients with paired baseline and progression draws,334,trial text reports 327; the sample table carries this many
+patients ctDNA-positive at baseline,455,
+patients ctDNA-positive at progression,335,
+patients ctDNA-positive at BOTH timepoints,169,trial text reports 167; the sample table carries this many

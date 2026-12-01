@@ -1,0 +1,5 @@
+comparison,group_a,n_a,rate_a,group_b,n_b,rate_b,p_value
+"AR gain, all informative samples (background)",informative samples,1958,0.6113381001021451,,,,
+"AR gain, hotspot vs non-hotspot mutant samples",hotspot,232,0.47413793103448276,non-hotspot,93.0,0.5591397849462365,0.17848993030136184
+"AR gain, AR-LBD-mutant vs non-mutant samples",mutant,242,0.5289256198347108,non-mutant,1716.0,0.622960372960373,0.00593649905655857
+"AR copy number, hotspot vs non-hotspot",hotspot,197,1.43,non-hotspot,90.0,1.425,0.4698793014252759

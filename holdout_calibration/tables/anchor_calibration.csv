@@ -1,0 +1,5 @@
+variant,group,wt_steroid_gain,host_collapse,expected_discovery,observed_discovery,implied_gamma,is_primary_anchor
+L702H,"anchor: steroid gain, established hotspot",20.0,,12.647260358034629,47.0,1.0715529369899708,False
+H875Y,"anchor: steroid gain, established hotspot",10.19607843137255,11.805985552115585,0.4739177674906353,25.0,3.987816484905698,True
+S889G,"test: steroid gain, not a hotspot",6.046511627906977,3.8188494492044067,0.6848706797551266,2.0,1.3750274446330506,False
+D891H,"test: steroid gain, not a hotspot",3.3548387096774195,2.8839841539332203,0.40458097787279657,4.0,4.373816253712637,False

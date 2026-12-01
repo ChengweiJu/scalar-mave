@@ -1,0 +1,18 @@
+aa_change,group,wt_steroid_gain,driving_ligand,host_gain_driving,host_collapse,has_dual_background,is_calibration_anchor,double_construct,wt_gain_progesterone,wt_gain_cortisol,wt_gain_estradiol,host_gain_progesterone,censored_progesterone
+L702H,"anchor: steroid gain, established hotspot",20.0,cortisol,,,False,False,,0.6046511627906976,20.0,1.0,,False
+H875Y,"anchor: steroid gain, established hotspot",10.19607843137255,progesterone,0.8636363636363635,11.805985552115585,True,True,H875Y/T878A,10.19607843137255,1.0,7.352941176470588,0.8636363636363635,False
+V716M,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.3161094224924012,1.0,1.0,,False
+V731M,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.9043478260869565,1.0,1.0,,False
+W742L,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.208,1.0,1.0,,True
+W742C,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.35494880546075086,1.0,1.0,,False
+H875Q,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.208,1.0,1.0,,True
+F877L,control: no non-canonical steroid gain,1.0,cortisol,1.0,1.0,True,False,F877L/T878A,0.208,1.0,1.0,0.09999999999999999,True
+D880E,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.5875706214689266,1.0,1.0,,False
+L882I,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.208,1.0,1.0,,True
+E894K,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.7272727272727273,1.0,1.0,,False
+M896V,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.208,1.0,1.0,,True
+M896T,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.208,1.0,1.0,,True
+E898G,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.208,1.0,1.0,,True
+T919S,control: no non-canonical steroid gain,1.0,cortisol,,,False,False,,0.8455284552845529,1.0,1.0,,False
+S889G,"test: steroid gain, not a hotspot",6.046511627906977,progesterone,1.5833333333333333,3.8188494492044067,True,False,T878A/S889G,6.046511627906977,1.0,2.1739130434782608,1.5833333333333333,False
+D891H,"test: steroid gain, not a hotspot",3.3548387096774195,progesterone,1.163265306122449,2.8839841539332203,True,False,T878A/D891H,3.3548387096774195,1.0,2.8901734104046244,1.163265306122449,False

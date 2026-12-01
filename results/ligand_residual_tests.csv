@@ -1,0 +1,14 @@
+scope,predictor,n,n_informative,n_carried,spearman_rho,p_permutation
+all single mutants,progesterone_gain,17,17,7,0.36317350514601326,0.15185
+all single mutants,cortisol_gain,17,1,7,0.408248290463863,0.11535
+all single mutants,dht_gain,17,17,7,-0.02575107780150905,0.92245
+all single mutants,atypical_steroid,17,4,7,0.7409658918527359,0.0001
+anchors set aside,progesterone_gain,15,15,5,0.19952466189157633,0.4771
+anchors set aside,dht_gain,15,15,5,0.06785714285714285,0.81275
+anchors set aside,atypical_steroid,15,2,5,0.5855711622047578,0.01805
+independent 2021 panel,progesterone_gain,38,38,1,-0.27321724678026477,0.0952
+independent 2021 panel,atypical_steroid,38,3,1,-0.43961352405356136,0.00135
+both panels pooled,progesterone_gain,55,55,8,0.08798512463418082,0.5176
+both panels pooled,cortisol_gain,55,1,8,0.23145502494313788,0.03585
+both panels pooled,dht_gain,17,17,8,-0.02575107780150905,0.92125
+both panels pooled,atypical_steroid,55,7,8,0.17255800002132046,0.2097

@@ -1,0 +1,27 @@
+aa_change,predicted_rank_unseen,in_prospective_top20,n_patients_total,n_non_hypermutator,n_hypermutator,max_tmb,msi_types,cdk12_ddr_trunc,metastatic_any,confirmed_arpi_any,studies
+W742L,1.0,False,14,12,2,28.4,"Do not report,Stable,nan",True,True,True,"msk_chord_2024,msk_ctdna_vte_2024,msk_impact_2017,msk_impact_50k_2026,msk_met_2021,nepc_wcm_2016,prad_cdk12_mskcc_2020,prad_msk_stopsack_2021,prad_mskcc_2017,prad_p1000,prad_pik3r1_msk_2021,prad_su2c_2019,prostate_msk_2024"
+V716L,7.0,True,1,1,0,1.433333333,,False,True,True,prad_su2c_2019
+D891V,17.0,True,1,1,0,,,False,True,True,msk_ctdna_vte_2024
+M750T,18.0,False,2,0,2,39.9295908215,Instable,False,True,True,"msk_chord_2024,msk_impact_2017,msk_impact_50k_2026,msk_met_2021,prad_msk_stopsack_2021,prad_mskcc_2017,prad_p1000,prad_su2c_2019,prostate_msk_2024"
+L745I,26.0,False,1,1,0,5.872318186,Stable,False,True,False,"msk_chord_2024,msk_impact_50k_2026,msk_met_2021,prad_cdk12_mskcc_2020,prad_mcspc_mskcc_2020,prad_msk_stopsack_2021,prad_pik3r1_msk_2021,prostate_msk_2024"
+Q903H,29.0,False,1,1,0,1.8,,False,True,False,"prad_p1000,prad_su2c_2015,prad_su2c_2019"
+S697T,43.0,False,1,1,0,,,False,True,True,msk_ctdna_vte_2024
+R787Q,75.0,False,1,1,0,,,False,True,True,msk_ctdna_vte_2024
+K631N,117.0,False,1,1,0,1.95743939523,Stable,False,False,False,"msk_chord_2024,msk_impact_2017,msk_impact_50k_2026,msk_met_2021,prad_cdk12_mskcc_2020,prad_msk_stopsack_2021,prad_mskcc_2017,prad_pik3r1_msk_2021,prostate_msk_2024"
+V737A,136.0,False,1,0,1,28.5350371345,Stable,False,True,False,"msk_chord_2024,msk_impact_50k_2026,msk_met_2021,prad_msk_stopsack_2021,prostate_msk_2024"
+K633N,162.0,False,1,1,0,4.43662120239,Stable,False,False,True,"msk_chord_2024,msk_impact_2017,msk_impact_50k_2026,msk_met_2021,prad_cdk12_mskcc_2020,prad_msk_stopsack_2021,prad_mskcc_2017,prad_pik3r1_msk_2021,prostate_msk_2024"
+H790R,227.0,False,1,1,0,4.323490475,Stable,False,True,True,"msk_impact_50k_2026,prad_cdk12_mskcc_2020"
+E873Q,236.0,False,1,1,0,,,False,True,True,msk_ctdna_vte_2024
+L863V,272.0,False,1,1,0,,,False,True,True,msk_ctdna_vte_2024
+L635V,384.0,False,2,2,0,2.46104171,Stable,False,True,True,"msk_chord_2024,msk_ctdna_vte_2024,msk_impact_50k_2026,prostate_msk_2024"
+K634Q,429.0,False,1,1,0,2.594094285,Stable,False,False,True,"msk_chord_2024,msk_impact_50k_2026,msk_met_2021,prad_msk_stopsack_2021,prostate_msk_2024"
+P893S,496.0,False,3,3,0,6.533333333,,False,True,True,"prad_p1000,prad_su2c_2015,prad_su2c_2019"
+G644E,625.0,False,1,1,0,2.594094285,Stable,False,True,True,"msk_chord_2024,msk_impact_50k_2026,msk_met_2021,prad_msk_stopsack_2021,prostate_msk_2024"
+M896V,643.0,False,1,1,0,3.45879238,Stable,False,True,True,"msk_chord_2024,msk_impact_50k_2026,msk_met_2021,prad_cdk12_mskcc_2020,prad_msk_stopsack_2021,prostate_msk_2024"
+A646D,751.0,False,1,1,0,6.851037883,Do not report,False,False,True,"msk_chord_2024,msk_impact_2017,prad_msk_stopsack_2021"
+R727L,893.0,False,1,1,0,0.864698095,Stable,False,True,True,"msk_chord_2024,msk_met_2021,prad_cdk12_mskcc_2020,prad_msk_stopsack_2021,prostate_msk_2024"
+K639E,1015.0,False,1,1,0,1.72939619,Stable,False,False,False,"msk_chord_2024,prostate_msk_2024"
+D829Y,1293.0,False,1,1,0,,,False,True,True,msk_ctdna_vte_2024
+D865H,1314.0,False,1,1,0,,,False,True,True,msk_ctdna_vte_2024
+I817V,1427.0,False,1,1,0,0.666666667,,False,False,False,prad_p1000
+R630W,1599.0,False,1,1,0,6.562777893,Stable,False,False,False,msk_chord_2024

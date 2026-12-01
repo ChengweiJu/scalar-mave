@@ -1,0 +1,2 @@
+allele,source,function_score,enz_score,q_function,q_enz_resid,q_log_mu,function_percentile,enz_resid_percentile,predicted_patients,predicted_rank_of_1940,observed_patients_enz,observed_patients_all,max_predicted_among_modelled
+T878A,negated reversion A878T,1.18410945280571,-0.540558583,2.230011899054873,0.6607792963493975,-0.23645541548705656,0.9876288659793815,0.7458762886597938,0.0350633928116098,177,11,79,17.518917766390576

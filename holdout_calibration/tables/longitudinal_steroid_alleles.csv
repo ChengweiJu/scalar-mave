@@ -1,0 +1,7 @@
+group,n_alleles_in_group,n_alleles_ever_seen,emergent_events,emergent_under_steroid_raising,emergent_under_enzalutamide_class,emergent_under_taxane,emergent_under_no_new_agent,persisting_events,cleared_events,retention_rate,n_steroid_raising_intervals,n_other_intervals,odds_ratio,fisher_p
+"anchor: steroid gain, established hotspot",2,2.0,23,6,8.0,3.0,6.0,41.0,13.0,0.7592592592592593,,,,
+"test: steroid gain, not a hotspot",2,2.0,3,0,2.0,0.0,1.0,2.0,0.0,1.0,,,,
+control: no non-canonical steroid gain,13,4.0,7,1,2.0,2.0,2.0,4.0,12.0,0.25,,,,
+"EMERGENCE TEST: test group (S889G, D891H)",2,,3,0,,,,,,,136.0,419.0,0.0,1.0
+"EMERGENCE TEST: anchors (L702H, H875Y)",2,,23,6,,,,,,,136.0,419.0,1.0914027149321266,0.8079759342174199
+EMERGENCE TEST: test + anchors,4,,26,6,,,,,,,136.0,419.0,0.9207692307692308,1.0

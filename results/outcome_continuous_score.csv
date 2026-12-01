@@ -1,0 +1,18 @@
+analysis,model,metric,n,events,estimate,ci_low,ci_high,p
+"Pooled 6 clinical cohorts, OS (all scorable carriers)",unadjusted,HR per SD,99,60,1.8593556702509682,1.2423741556451218,2.7827393968117606,0.002570102095539463
+"Pooled 6 clinical cohorts, OS (all scorable carriers)","adjusted, baseline",HR per SD,99,60,1.9337231226144367,1.2694791456654644,2.9455270121618145,0.0021314748147179155
+"Pooled 6 clinical cohorts, OS (excluding W742)",unadjusted,HR per SD,81,49,2.1520640100448944,1.3463108526788492,3.440052120292375,0.0013620453206822285
+"Pooled 6 clinical cohorts, OS (excluding W742)","adjusted, baseline",HR per SD,81,49,2.318285123048646,1.4076516321213084,3.818022718909133,0.0009556113687891721
+"Pooled 6 clinical cohorts, OS (rare scorable B+C only)",unadjusted,HR per SD,36,16,1.4934570164709204,0.8158723616937907,2.733777934842376,0.1935016691809719
+"Pooled 6 clinical cohorts, OS (rare scorable B+C only)","adjusted, baseline",HR per SD,36,16,1.9626566590274497,0.8376883017596013,4.598394358776948,0.1205946477988848
+"MSK-CHORD, OS (all scorable carriers)",unadjusted,HR per SD,71,47,1.8051230829228344,1.1758589942014155,2.7711395333705187,0.006917828958681297
+"MSK-CHORD, OS (all scorable carriers)","adjusted, baseline",HR per SD,71,47,1.8939904665956997,1.2056880996825958,2.9752304003827748,0.005575442476394281
+"MSK-CHORD, next-ARPI rwPFS (scorable carriers)",unadjusted,HR per SD,28,25,1.4409648200690437,0.8382698069728366,2.4769824648400993,0.18626119974910993
+"MSK-CHORD, next-ARPI rwPFS (scorable carriers)","adjusted, baseline",HR per SD,28,25,1.7164722569408961,0.9238175371270945,3.1892412629556297,0.0873954356385917
+"MSK-CHORD, OS: non-W742 rare SCALAR top-50 (B excl. W742) vs wild-type (D)",unadjusted,Binary HR,3131,990,4.178027919818543,1.3441607877609845,12.986480083130676,0.013466957397373948
+"MSK-CHORD, OS: non-W742 rare SCALAR top-50 (B excl. W742) vs wild-type (D)","adjusted, baseline",Binary HR,3131,990,5.217203394071867,1.6749972805995983,16.25030175892068,0.00437413559903489
+"MSK-CHORD metastatic-only, OS: non-W742 rare SCALAR top-50 vs metastatic wild-type (D)",unadjusted,Binary HR,1004,529,3.3498301179820453,1.0755724453644184,10.432920504520416,0.03700663479318375
+"MSK-CHORD metastatic-only, OS: non-W742 rare SCALAR top-50 vs metastatic wild-type (D)","adjusted, baseline",Binary HR,1004,529,3.4272034606512736,1.0993596754223858,10.684149894971574,0.03372932106166207
+KM median: Top-50 carriers (A+B),Kaplan-Meier,Median OS (months),99,64,30.83832237,,,
+KM median: Lower-ranked carriers (C),Kaplan-Meier,Median OS (months),19,7,64.04376543,,,
+KM median: No AR LBD missense (D),Kaplan-Meier,Median OS (months),3523,1156,81.89580066,,,

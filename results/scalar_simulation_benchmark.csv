@@ -1,0 +1,5 @@
+method,type1_error_rate,vif_drug,median_max_predicted_patients,exceeds_cohort_size_rate,mean_beta_supply,mean_beta_function,mean_beta_drug,mean_supply_exponent
+Naive binomial LRT (unclustered),0.461,1.0,448.0117712617082,0.0,,,,
+Raw unorthogonalised GLM (r = -0.875),0.062,3.27,448.0117712617082,0.0,,,,
+Unbounded Poisson log-linear (raw tail),,3.27,1737.271542805161,1.0,,,,
+SCALAR (orthogonalised + cohort-bounded HC0),0.061,1.0,448.0117712617082,0.0,0.45007420749038535,1.1000210486982374,2.9496920765091073,0.5701190541835035

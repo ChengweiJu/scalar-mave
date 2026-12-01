@@ -1,0 +1,8 @@
+analysis,cpg_observed,cpg_total,other_observed,other_total,odds_ratio,p_value,patients_cpg,patients_total,term,beta,ci_lo,ci_hi,note
+CpG C>T enrichment among observed alleles,2.0,26.0,15.0,1914.0,10.55,0.020764478226653896,8.0,104.0,,,,,
+joint model with an explicit CpG indicator,,,,,,0.07808620141085912,,,q_log_mu,0.4835839110401691,-0.05436209652328322,1.0215299186036215,
+joint model with an explicit CpG indicator,,,,,,0.0053827765985754415,,,q_function,1.1041035870640488,0.3265765150123775,1.8816306591157201,
+joint model with an explicit CpG indicator,,,,,,4.5106341064787095e-05,,,q_enz_resid,2.937377997576037,1.526184556039281,4.348571439112793,
+joint model with an explicit CpG indicator,,,,,,0.8284754250480943,,,cpg_flag,-0.22852401818278,-2.2958388028997283,1.8387907665341685,
+stratum: C>T at CpG,,,,,,,,,,,,,too few observed
+stratum: all other substitutions,15.0,1914.0,,,,0.13982349334406172,,,q_log_mu,0.46095729781472683,-0.15095677603718338,1.0728713716666372,

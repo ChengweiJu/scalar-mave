@@ -1,0 +1,3 @@
+cohort,n_amino_acid_changes,n_observed,n_patients,auc,spearman_rho_observed,spearman_p_observed
+pooled public cohorts,1717,36,252,0.7724899200211515,0.5259545901778113,0.0009858573768906406
+"pooled public cohorts, dominant alleles deleted",1715,34,106,0.7594394093151836,0.44956776553617595,0.007642982848855092

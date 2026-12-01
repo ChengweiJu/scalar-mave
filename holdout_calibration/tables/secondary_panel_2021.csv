@@ -1,0 +1,4 @@
+cohort,panel,n_variants,n_test,test_variants,observed_test,expected_test_scaled,mean_log2_ratio_test,mean_log2_ratio_control,difference_in_mean_log2_ratio,n_permutations,p_one_sided
+discovery (fit in sample),independent 2021 panel,38,1,D891N,0.0,0.2834744961911052,-0.6479582176950165,-0.03727589800328532,-0.6106823196917311,38.0,0.9736842105263158
+external post-ARPI mCRPC,independent 2021 panel,38,1,D891N,0.0,0.5407016047161336,-1.057556471032148,-0.039896446092299566,-1.0176600249398484,38.0,0.9473684210526315
+Alliance A031201 trial,independent 2021 panel,38,1,D891N,0.0,0.0,0.0,0.0,0.0,38.0,1.0

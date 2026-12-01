@@ -1,0 +1,9 @@
+quantity,n,note
+AR call rows in the published table,39,"one row per sample-allele, so a patient seen twice counts twice"
+distinct patient-allele pairs,36,the manuscript's 36 total events
+distinct patients with any AR call,31,the manuscript says 33 patients for the 36 events
+distinct patient-allele pairs outside the host codon,34,the manuscript's 34 scorable events
+distinct patients with a scorable allele,31,the manuscript's 31 patients
+distinct alleles reported,5,"every AR change the trial reports, host codon included"
+patients contributing one AR-positive draw,28,
+patients contributing two AR-positive draws,3,"two detection opportunities, not one"

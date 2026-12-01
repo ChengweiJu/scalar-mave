@@ -1,0 +1,2 @@
+comparison,codon742_baseline,codon742_progression,f877l_t878a_baseline,f877l_t878a_progression,odds_ratio,fisher_p_two_sided,note
+"codon 742 versus F877L/T878A, baseline against progression",2,1,0,5,inf,0.10714285714285715,held-out trial corroboration of the drug-generation argument

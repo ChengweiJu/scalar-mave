@@ -1,0 +1,21 @@
+variant,group,wt_steroid_gain,carriers_abiraterone_exposed,n_abiraterone_exposed,carriers_steroid_naive,n_steroid_naive,odds_ratio,fisher_p
+L702H,"anchor: steroid gain, established hotspot",20.0,31.0,358,31.0,346,0.963302752293578,0.8950960009437288
+H875Y,"anchor: steroid gain, established hotspot",10.19607843137255,19.0,358,16.0,346,1.1559734513274336,0.7306626359584014
+V716M,control: no non-canonical steroid gain,1.0,3.0,358,4.0,346,0.7225352112676057,0.7209143401159016
+V731M,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+W742L,control: no non-canonical steroid gain,1.0,1.0,358,0.0,346,inf,1.0
+W742C,control: no non-canonical steroid gain,1.0,3.0,358,1.0,346,2.915492957746479,0.6241499842793108
+H875Q,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+F877L,control: no non-canonical steroid gain,1.0,2.0,358,3.0,346,0.6423220973782772,0.6814223676272253
+D880E,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+L882I,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+E894K,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+M896V,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+M896T,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+E898G,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+T919S,control: no non-canonical steroid gain,1.0,0.0,358,0.0,346,,1.0
+S889G,"test: steroid gain, not a hotspot",6.046511627906977,1.0,358,1.0,346,0.9663865546218487,1.0
+D891H,"test: steroid gain, not a hotspot",3.3548387096774195,1.0,358,4.0,346,0.23949579831932774,0.20967742380996007
+"POOLED anchor: steroid gain, established hotspot","anchor: steroid gain, established hotspot",,50.0,358,47.0,346,1.032743851892788,0.913199025356793
+POOLED control: no non-canonical steroid gain,control: no non-canonical steroid gain,,9.0,358,8.0,346,1.089541547277937,1.0
+"POOLED test: steroid gain, not a hotspot","test: steroid gain, not a hotspot",,2.0,358,5.0,346,0.3831460674157303,0.2789433926247019

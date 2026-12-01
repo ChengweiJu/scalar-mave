@@ -1,0 +1,10 @@
+candidate_set,n_candidates,n_trial_alleles,ranker,auc,recall_at_10,recall_at_50,median_rank_of_trial_alleles
+"all 1,717 scorable amino acid substitutions",1717,4,locked SCALAR,0.9959136018680677,0.75,1.0,3.5
+"all 1,717 scorable amino acid substitutions",1717,4,historical discovery frequency,0.873978400467017,0.75,0.75,3.0
+"all 1,717 scorable amino acid substitutions",1717,4,mutational supply alone,0.7798453006421482,0.0,0.0,387.5
+alleles reported in any prostate cohort (discovery or external),41,4,locked SCALAR,0.9324324324324325,0.75,1.0,3.5
+alleles reported in any prostate cohort (discovery or external),41,4,historical discovery frequency,0.8277027027027026,0.75,1.0,3.0
+alleles reported in any prostate cohort (discovery or external),41,4,mutational supply alone,0.6385135135135135,0.25,1.0,17.0
+alleles reported in >=2 patients in any prostate cohort,10,4,locked SCALAR,0.75,1.0,1.0,3.5
+alleles reported in >=2 patients in any prostate cohort,10,4,historical discovery frequency,0.7083333333333333,1.0,1.0,3.0
+alleles reported in >=2 patients in any prostate cohort,10,4,mutational supply alone,0.5,1.0,1.0,5.5
