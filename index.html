@@ -938,7 +938,7 @@
         <div class="meta-cell">
           <div class="mlbl">Clinical Coverage</div>
           <div class="mval">8 Targets</div>
-          <div class="msub">&gt;11,600 deduplicated tumours</div>
+          <div class="msub">&gt;11,000 patients</div>
         </div>
         <div class="meta-cell">
           <div class="mlbl">Top 5% Score Capture</div>
@@ -1157,12 +1157,12 @@
           </div>
         </div>
         <div class="note-box good" style="margin-top:0;">
-          <strong>Regimen-Cleared Switches (Bicalutamide → Enzalutamide)</strong>
-          <strong>W742C / W742L</strong> act as first-generation bicalutamide agonists yet remain sensitive to second-generation enzalutamide: <strong>0/9 observations retained</strong> (4/4 enzalutamide-switch intervals cleared despite 7.9%–40.1% follow-up ctDNA). <strong>F877L</strong> confers enzalutamide/apalutamide agonism and may remain sensitive to darolutamide or non-ARPI therapy.
+          <strong>W742 after a treatment switch</strong>
+          All six <strong>W742C or W742L</strong> clones in four patients fell below detection at the next blood draw after a switch to enzalutamide-class therapy. Follow-up ctDNA fractions ranged from 7.9% to 40.1%. Across all regimens, <strong>0 of 9 observations</strong> showed persistence.
         </div>
         <div class="note-box alert">
-          <strong>Persistent Steroid-Promiscuous Hotspots</strong>
-          Canonical hotspots persist across sequential regimens (<strong>L702H</strong> 95.5%, <strong>T878A</strong> 92.3%, <strong>H875Y</strong> 66.7%; patient retention 75.0% vs 31.2%, adjusted OR = 8.67) and associate with shorter next-line ARPI duration (adjusted HR = 1.94, <em>P</em> = 0.015). Note glucocorticoid activation of L702H under prednisone-paired regimens.
+          <strong>Persistence and time on the next ARPI</strong>
+          Persistence across treatment intervals was 95.5% for <strong>L702H</strong>, 92.3% for <strong>T878A</strong> and 66.7% for <strong>H875Y</strong>. In MSK-CHORD, median time on the next ARPI was <strong>5.6 months</strong> for 20 hotspot carriers and <strong>11.0 months</strong> for 1,188 patients without a detected AR ligand-binding domain missense mutation (adjusted HR for discontinuation 1.94, 95% CI 1.14–3.31).
         </div>
       </div>
 
@@ -1174,12 +1174,12 @@
           </div>
         </div>
         <div class="note-box good" style="margin-top:0;">
-          <strong>Osimertinib Clears Unrescued T790M Clones</strong>
-          Detectable T790M dropped to <strong>47.5% (29/61)</strong> on osimertinib versus <strong>84.2% (16/19)</strong> on chemotherapy (adjusted OR = 0.112, <em>P</em> = 0.0030), falling to <strong>28.9% (13/45)</strong> in patients without tertiary on-target escape.
+          <strong>T790M detection at progression in AURA3</strong>
+          T790M remained detectable in <strong>47.5% (29/61)</strong> of patients receiving osimertinib and <strong>84.2% (16/19)</strong> receiving chemotherapy (adjusted OR 0.112, <em>P</em> = 0.0030).
         </div>
         <div class="note-box warn">
-          <strong>Tertiary Rescue &amp; Allelic Phasing Rule (T790M + C797S)</strong>
-          All <strong>15/15</strong> patients acquiring a tertiary SNV (C797S/G, L792H/F, G796S; 14/15 in CompMax top 50) co-retained T790M (<em>P</em> = 7.0×10<sup>−7</sup>). When T790M and C797S occur in <em>cis</em>, third-generation and 1G+3G TKIs fail (evaluate 4G allosteric/non-covalent EGFRi or chemo/amivantamab); when in <em>trans</em>, 1G+3G combinations may retain activity. Standard short-read ctDNA panels rarely phase distant alleles directly.
+          <strong>Tertiary mutations and T790M retention</strong>
+          On osimertinib, all <strong>15 patients</strong> with a new tertiary SNV retained T790M, compared with <strong>13 of 45</strong> patients without a tertiary alteration. For 14 of the 15 patients, CompMax placed at least one new mutation in the top 50. In FLAURA, first-generation inhibitors selected 64 new T790M detections and one tertiary alteration. Osimertinib selected ten tertiary alterations and no new T790M detections.
         </div>
       </div>
     </div>
@@ -1325,7 +1325,7 @@ const GENE_DOMAIN = {
   "AR": "Ligand-binding domain (exons 4–8)", "FGFR2": "Kinase domain",
   "MET": "Kinase domain (exons 15–21)", "EGFR": "Kinase domain (exons 18–21)",
   "BCR::ABL1": "ABL1 kinase domain", "ALK": "Kinase domain (exons 22–23)",
-  "KRAS": "G-domain (G12C cis-screen)", "ABL1": "Myristoyl / ATP / SH3 domains (unranked boundary)"
+  "KRAS": "G-domain (G12C cis-screen)", "ABL1": "Myristoyl / ATP / SH3 domains"
 };
 const GENE_ARCH = {
   "AR": "Orthogonalized prime editing", "FGFR2": "Two-cell drug + activation",
@@ -1704,7 +1704,7 @@ function renderContextNotices() {
   let html = "";
   if (q.includes("t790m") && S.filtered.length === 0) {
     html = `<div class="info-banner">
-      <span><strong>EGFR T790M</strong> is the gatekeeper co-mutant background profiled in SCALAR's paired PC-9 PEER-seq screens (not a tertiary osimertinib-escape entry). In Phase III AURA3, osimertinib clears T790M unless a tertiary escape mutation (C797S/G, L792H/F, G796S) emerges (15/15 co-retained).</span>
+      <span><strong>EGFR T790M</strong> was a background mutation in the paired screens. In AURA3, T790M remained detectable on osimertinib in all 15 patients with new tertiary SNVs and 13 of 45 patients without tertiary alterations.</span>
       <button class="btn outline" onclick="switchView('switches')">View EGFR T790M Switch Summary →</button>
     </div>`;
   } else if (S.gene === "AR" && S.group === AR_HOST) {
@@ -1719,7 +1719,7 @@ function renderContextNotices() {
     </div>`;
   } else if (S.gene === "ABL1") {
     html = `<div class="info-banner">
-      <span><strong>ABL1–asciminib</strong> is a scope-boundary clinical catalogue (17 resistance alleles across ASC4FIRST 1L and ASC4OPT 3L+; unranked because 3L+ escape exits the myristoyl pocket). Track y-axis displays clinical event counts.</span>
+      <span>The <strong>ABL1–asciminib</strong> catalogue includes 17 alleles from ASC4FIRST and ASC4OPT. Only a subset has functional scores. The chart shows observed clinical events.</span>
     </div>`;
   }
   wrap.innerHTML = html;
@@ -2646,7 +2646,7 @@ function computeUploadedDiagnostics() {
   const medS = syn.length >= 10 ? medianExact(syn) : NaN;
   const sdS = syn.length >= 10 ? sampleSD(syn) : NaN;
   const snr = (!isNaN(sdS) && sdS > 0) ? (q99 - medS) / sdS : NaN;
-  const rMap = fx.length >= 10 ? pearsonSafe(fx, dx) : NaN;
+  const rMap = fx.length > 10 ? pearsonSafe(fx, dx) : NaN;
   const vif = !isNaN(rMap) ? 1 / Math.max(1e-4, 1 - rMap * rMap) : 1.0;
 
   let status = "caution", gate1 = "Caution (No synonymous controls)";
@@ -2673,8 +2673,8 @@ function computeUploadedDiagnostics() {
       shortRegime = "Coupled prior (w_func = 0)";
       regime = `Positively coupled same-line screen (r_map = +${rMap.toFixed(3)}): retain drug-only prior (w_func = 0) before clinical calibration.`;
     } else {
-      shortRegime = "Joint two-axis model";
-      regime = `Weak untreated-drug correlation (r_map = ${rMap.toFixed(3)}): combine drug escape and untreated function jointly.`;
+      shortRegime = "Drug-only prior (w_func = 0)";
+      regime = `With a weak correlation (r_map = ${rMap.toFixed(3)}), the single-background audit uses the drug score without a function prior.`;
     }
   }
 
