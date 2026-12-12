@@ -307,14 +307,14 @@ def persistence(data: Dict[str, pd.DataFrame]) -> List[Dict[str, object]]:
     compare("dominant alleles lost, versus other alleles, codon 742 set aside",
             present[~present["codon742"]], "dominant",
             "patients losing the allele, of patients carrying it")
-    # Modelled-only persistence (excluding unmodelled host codon 878 T878A/S) to align directly with Fig. 5f!
+    # Modelled-only persistence (excluding unmodelled host codon 878 T878A/S).
     mod_only = present[present["aa_change"].str.extract(r"(\d+)")[0].astype(int) != 878].copy()
     mod_only["mod_hot"] = mod_only["aa_change"].isin(["L702H", "H875Y"])
     mod_only["mod_top3"] = mod_only["aa_change"].isin(["L702H", "H875Y", "V716M"])
     compare("modelled dominant hotspots (L702H/H875Y) lost, versus other modelled alleles (codon 878 excluded)",
             mod_only, "mod_hot", "patients losing the allele among modelled non-878 alleles")
     compare("tracked clinical top-3 modelled alleles (L702H/H875Y/V716M) lost, versus other modelled alleles",
-            mod_only, "mod_top3", "patients losing the allele aligned with Fig. 5f tracked top-3")
+            mod_only, "mod_top3", "patients losing a tracked top-three allele")
     for allele in ("L702H", "T878A", "H875Y"):
         kept = present[present["aa_change"] == allele]
         lost = int((kept["kind"] == "cleared").sum())

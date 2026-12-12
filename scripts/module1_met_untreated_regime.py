@@ -24,6 +24,7 @@ Outputs: data/processed/met_kinase_variants.csv, results/met_replication.csv
 from __future__ import annotations
 
 import json
+import argparse
 import logging
 import os
 import subprocess
@@ -52,8 +53,8 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
-HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", "/helabdata/public/reference/genome/Homo_sapiens/hg38.fa"))
-GTF = Path(os.environ.get("SCALAR_HG38_GTF", "/helabdata/public/reference/genome/Homo_sapiens/hg38.20221028.gtf"))
+HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", ROOT / "data/external/hg38.fa"))
+GTF = Path(os.environ.get("SCALAR_HG38_GTF", ROOT / "data/external/hg38.gtf"))
 DMS = ROOT / "data/external/met2025/met_scores_filtered.tsv"
 OUT = ROOT / "data/processed/met_kinase_variants.csv"
 
@@ -237,12 +238,22 @@ def clinical_counts() -> pd.DataFrame:
     return counts, patients
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--rebuild", action="store_true",
+                        help="Rebuild the variant table from external sources before fitting")
+    args = parser.parse_args(argv)
     RESULTS.mkdir(parents=True, exist_ok=True)
-    variants, protein = enumerate_domain()
-    variants = attach_scan(variants, protein)
-    counts, at_risk = clinical_counts()
-    variants["n_patients"] = variants["aa_change"].map(counts).fillna(0).astype(int)
+    if args.rebuild:
+        variants, protein = enumerate_domain()
+        variants = attach_scan(variants, protein)
+        counts, at_risk = clinical_counts()
+        variants["n_patients"] = variants["aa_change"].map(counts).fillna(0).astype(int)
+        variants.to_csv(OUT, index=False)
+    else:
+        # Distinct MET kinase-domain carriers in the bundled MSK-IMPACT cohort.
+        variants = pd.read_csv(OUT)
+        at_risk = 186
 
     frame = variants[
         (variants["consequence"] == "missense")
@@ -255,7 +266,6 @@ def main() -> None:
         int((frame["n_patients"] > 0).sum()),
         int(frame["n_patients"].sum()),
     )
-    variants.to_csv(OUT, index=False)
 
     rows: List[Dict[str, object]] = []
     for drug in ["Crizo", "Camp", "Tepo", "Savo", "Cabo", "Mere", "Glu", "Gle",

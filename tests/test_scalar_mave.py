@@ -182,3 +182,20 @@ def test_analysis_commands_if_installed(tmp_path, capsys):
         == 0
     )
     assert pd.read_csv(output).aa_change.nunique() == 1717
+
+
+def test_treatment_duration_cohort():
+    """Use identical positive follow-up denominators for curves and models."""
+    pytest.importorskip("statsmodels")
+    from scripts.module1_clinical_survival import km_summary, logrank
+
+    path = Path(__file__).resolve().parents[1] / "data/processed/ar_survival_patients.csv"
+    columns = ["cohort", "ar_group", "next_arsi", "tot_months", "tot_event"]
+    data = pd.read_csv(path, usecols=columns)
+    subset = data[data.cohort.eq("msk_chord_2024") & data.next_arsi.notna()]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        summary = km_summary(subset, "tot_months", "tot_event").set_index("group")
+    assert summary.n.sum() == 1223 and summary.events.sum() == 808
+    assert summary.loc[["A", "D"], "n"].tolist() == [20, 1188]
+    assert summary.loc[["A", "D"], "median_months"].round(1).tolist() == [5.6, 11.0]
+    assert logrank(subset, "tot_months", "tot_event", list("ABCD"))["n"] == 1223

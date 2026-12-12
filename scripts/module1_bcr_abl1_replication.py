@@ -26,6 +26,7 @@ Outputs:
 
 from __future__ import annotations
 
+import argparse
 import logging
 import os
 import subprocess
@@ -53,7 +54,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
-HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", "/helabdata/public/reference/genome/Homo_sapiens/hg38.fa"))
+HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", ROOT / "data/external/hg38.fa"))
 COORDS = ROOT / "data/external/abl2025/abl1_NM_005157.6_full_coordinates.csv"
 CDS_TXT = ROOT / "data/external/abl2025/NM_005157.6_CDS.txt"
 DMS_CSV = ROOT / "data/external/abl2025/TileSeq_full_kinase_alldoses_with_lfc_corrected_netgrowths.csv"
@@ -258,10 +259,19 @@ def fit_dose(frame: pd.DataFrame, drug_col: str, label: str, at_risk: int) -> Di
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--rebuild", action="store_true",
+                        help="Rebuild the variant table from external sources before fitting")
+    args = parser.parse_args()
     RESULTS.mkdir(parents=True, exist_ok=True)
-    variants = enumerate_abl_kinase()
-    merged = attach_dms_and_clinical(variants)
-    merged.to_csv(OUT_VARIANTS, index=False)
+    if args.rebuild:
+        if not DMS_CSV.is_file():
+            parser.error(f"Download the upstream dose table to {DMS_CSV} before rebuilding.")
+        variants = enumerate_abl_kinase()
+        merged = attach_dms_and_clinical(variants)
+        merged.to_csv(OUT_VARIANTS, index=False)
+    else:
+        merged = pd.read_csv(OUT_VARIANTS)
 
     missense = merged[
         (merged["consequence"] == "missense") & merged["function_score"].notna()

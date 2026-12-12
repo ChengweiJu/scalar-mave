@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
-HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", "/helabdata/public/reference/genome/Homo_sapiens/hg38.fa"))
+HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", ROOT / "data/external/hg38.fa"))
 COSMIC = ROOT / "data/external/cosmic/COSMIC_v3.4_SBS_GRCh38.txt"
 OH_XLSX = ROOT / "data/external/oh2026/41551_2026_1647_MOESM4_ESM.xlsx"
 OUT = ROOT / "data/processed/ar_lbd_variants.csv"

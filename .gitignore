@@ -11,3 +11,19 @@ dist/
 .pytest_cache/
 .ipynb_checkpoints/
 .DS_Store
+
+# Local analysis outputs
+/results/
+/outcome_analysis/
+/holdout_calibration/
+/ar_screen.csv
+/ar_screen_rankings.csv
+/ar_calibrated_predictions.csv
+/paired_ranks.csv
+
+# Full reference downloads and optional intermediate tables
+/data/processed/ar_alphamissense_full.tsv
+/data/processed/ar_survival_arpi_lines.csv
+/data/external/msk_chord_met/patients.csv
+/data/external/msk_chord_met/samples.csv
+/data/external/hg38.*

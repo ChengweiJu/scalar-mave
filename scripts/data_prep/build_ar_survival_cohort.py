@@ -35,6 +35,11 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
 from model_utils import (
     HOTSPOTS,
     PRIMARY_OUTCOME,
@@ -48,9 +53,6 @@ from model_utils import (
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
-import sys
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'scripts'))
 RAW = ROOT / "data/external"
 PROCESSED = ROOT / "data/processed"
 

@@ -1,12 +1,7 @@
 """Pre-specified hold-out test of the ligand blind-spot correction.
 
-Figure 4d of the manuscript reports that non-canonical steroid gain tracks the
-discovery cohort's under-prediction (Spearman rho = 0.74, 0.59 with the two
-hotspot anchors set aside). That is a correlation computed where the model was
-fitted, and the steroid term is already inside the branching model's in vivo
-drive, so it cannot settle whether the correction predicts anything.
-
-This script turns it into a prediction made before the answer is seen:
+The panel analysis compares the steroid signal in the reference and host
+backgrounds. This analysis tests how well the correction transfers across cohorts.
 
   A. Freeze the test, using only the Lallous 2016 pharmacology panel. The
      dual-background collapse of a variant's steroid gain -- its gain on
@@ -30,8 +25,6 @@ This script turns it into a prediction made before the answer is seen:
      into abiraterone-exposed and steroid-naive arms.
   F. Ask the 555 informative serial plasma intervals whether steroid-gain
      clones emerge or persist preferentially under steroid-raising therapy.
-
-Nothing here is written back into the manuscript or into results/.
 
 Output: holdout_calibration/tables/*.csv
 """
@@ -237,7 +230,7 @@ def build_expectations() -> pd.DataFrame:
     frame = load_modelled()
 
     # Discovery expectation uses the cohort's own multi-draw fit, because that
-    # is the quantity Fig. 4d's residual was computed against.
+    # is the discovery model used to compute the residual.
     fit_discovery = fit_binomial(frame, PRIMARY_OUTCOME, TERMS_JOINT, "discovery")
     frame["p_discovery"] = (
         predict_count(frame, fit_discovery, TERMS_JOINT, n_at_risk=N_DISCOVERY)

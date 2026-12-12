@@ -75,7 +75,7 @@ def false_positive_test(frame: pd.DataFrame) -> pd.DataFrame:
     frame["ever_seen"] = ever_seen
 
     rows: List[Dict[str, object]] = []
-    # The whole-domain contrast, which is what Figure 6c shows.
+    # Compare the entire ligand-binding domain.
     whole = frame.dropna(subset=["dist_ligand"])
     unseen_all = whole.loc[~whole["ever_seen"], "dist_ligand"]
     seen_all = whole.loc[whole["ever_seen"], "dist_ligand"]

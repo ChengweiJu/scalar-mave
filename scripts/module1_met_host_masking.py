@@ -225,6 +225,9 @@ def run_model_both_backgrounds(plus_df: pd.DataFrame) -> pd.DataFrame:
     wide = plus.pivot_table(
         index="aa_change", columns="key", values="mean", aggfunc="first"
     )
+    if not (RESULTS / "met_replication.csv").is_file():
+        import module1_met_untreated_regime
+        module1_met_untreated_regime.main([])
     existing_rep = pd.read_csv(RESULTS / "met_replication.csv")
     at_risk = 186  # distinct MET kinase-domain mutant patients in msk_impact_50k_2026
 

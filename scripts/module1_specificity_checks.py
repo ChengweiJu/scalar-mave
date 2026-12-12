@@ -54,7 +54,7 @@ logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
 VIRTANEN = ROOT / "data/external/virtanen2025/mmc2.xlsx"
-HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", "/helabdata/public/reference/genome/Homo_sapiens/hg38.fa"))
+HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", ROOT / "data/external/hg38.fa"))
 
 
 def collinearity_report(frame: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame]:

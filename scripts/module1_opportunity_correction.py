@@ -50,7 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VIRTANEN = ROOT / "data/external/virtanen2025/mmc2.xlsx"
 PANEL_OPP = ROOT / "data/processed/panel_trinucleotide_opportunity.csv"
 GENOME_OPP = ROOT / "data/processed/grch38_trinucleotide_counts.tsv"
-HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", "/helabdata/public/reference/genome/Homo_sapiens/hg38.fa"))
+HG38 = Path(os.environ.get("SCALAR_HG38_FASTA", ROOT / "data/external/hg38.fa"))
 
 
 def opportunity_ratio(sbs_index: pd.Index) -> pd.Series:

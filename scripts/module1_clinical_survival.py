@@ -39,12 +39,7 @@ LABELS = {
     "C": "C: other LBD missense, outside top 50",
     "D": "D: no AR LBD missense",
 }
-# Two adjustment sets, deliberately. Everything in the second is downstream of
-# the resistance trajectory that produces the mutation: hotspot carriers sit at
-# 4.4 prior agents against 2.4, 96% metastatic samples against 62%, and three
-# times the tumour mutational burden. Conditioning on those adjusts away the
-# clinical state that carries the allele, so the first set holds only what was
-# true before any of it.
+# Compare each added covariate block with baseline, then fit all blocks together.
 BASELINE = ["age", "gleason", "stage4"]
 FULL = BASELINE + [
     "liver",
@@ -59,11 +54,17 @@ FULL = BASELINE + [
 ]
 
 
+def eligible(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
+    """Apply the same endpoint-specific follow-up criteria to all estimators."""
+    return frame.loc[frame[time].gt(0) & frame[event].notna()].copy()
+
+
 def km_summary(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
     """Median and 24-month survival per group, with confidence intervals."""
     records = []
+    frame = eligible(frame, time, event)
     for group in GROUPS:
-        part = frame[frame["ar_group"].eq(group)].dropna(subset=[time, event])
+        part = frame[frame["ar_group"].eq(group)]
         if len(part) < 3:
             records.append({"group": group, "label": LABELS[group], "n": len(part)})
             continue
@@ -98,7 +99,7 @@ def km_summary(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
 
 
 def logrank(frame: pd.DataFrame, time: str, event: str, groups: Sequence[str]) -> Dict[str, float]:
-    part = frame[frame["ar_group"].isin(groups)].dropna(subset=[time, event])
+    part = eligible(frame[frame["ar_group"].isin(groups)], time, event)
     if part["ar_group"].nunique() < 2:
         return {"chisq": np.nan, "p": np.nan, "n": len(part)}
     chisq, pvalue = survdiff(
@@ -118,8 +119,7 @@ def cox(
     reference: str = "D",
 ) -> pd.DataFrame:
     """Hazard ratios for each group against the reference, optionally adjusted."""
-    part = frame.dropna(subset=[time, event]).copy()
-    part = part[part[time] > 0]
+    part = eligible(frame, time, event)
     design = pd.DataFrame(index=part.index)
     for group in GROUPS:
         if group != reference and (part["ar_group"] == group).sum() >= 3:
@@ -171,8 +171,7 @@ def carrier_trend(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
     comparison is free of the detection-timing asymmetry that dogs any
     mutant-versus-wild-type contrast.
     """
-    carriers = frame[frame["ar_group"].ne("D")].dropna(subset=[time, event]).copy()
-    carriers = carriers[carriers[time] > 0]
+    carriers = eligible(frame[frame["ar_group"].ne("D")], time, event)
     if len(carriers) < 20:
         return pd.DataFrame()
 
@@ -225,8 +224,7 @@ def sensitivity(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
         "carriers excluding W742": lambda f: f[f["ar_group"].ne("D") & f["w742"].ne(1)],
     }
     for name, select in scenarios.items():
-        part = select(frame).dropna(subset=[time, event]).copy()
-        part = part[part[time] > 0]
+        part = eligible(select(frame), time, event)
         for adj_lbl, covs in (("unadjusted", ()), ("adjusted, baseline", BASELINE)):
             design = pd.DataFrame(
                 {"model_top50": part["ar_group"].isin(["A", "B"]).astype(float)}, index=part.index
@@ -260,9 +258,8 @@ def sensitivity(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
 
 
 def w742_check(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
-    """The paper's own falsifiable prediction: W742 alleles are not enzalutamide hits."""
-    part = frame.dropna(subset=[time, event]).copy()
-    part = part[part[time] > 0]
+    """Compare follow-up in W742 carriers with the reference group."""
+    part = eligible(frame, time, event)
     part["stratum"] = np.where(
         part["w742"].eq(1), "W742C/L", np.where(part["ar_group"].eq("D"), "no LBD missense", "other carrier")
     )
@@ -290,10 +287,10 @@ def w742_check(frame: pd.DataFrame, time: str, event: str) -> pd.DataFrame:
     return table
 
 
-def run(name: str, frame: pd.DataFrame, time: str, event: str, **kwargs) -> List[pd.DataFrame]:
+def run(name: str, frame: pd.DataFrame, time: str, event: str, **kwargs) -> List[Tuple[str, pd.DataFrame]]:
     """One analysis: KM table, omnibus log-rank, unadjusted and adjusted Cox."""
-    logger.info("--- %s: %d patients, %d events", name, len(frame.dropna(subset=[time, event])),
-                int(frame[event].sum()))
+    frame = eligible(frame, time, event)
+    logger.info("--- %s: %d patients, %d events", name, len(frame), int(frame[event].sum()))
     pieces = []
     km = km_summary(frame, time, event)
     km.insert(0, "analysis", name)
@@ -309,6 +306,9 @@ def run(name: str, frame: pd.DataFrame, time: str, event: str, **kwargs) -> List
     for label, covariates in (
         ("unadjusted", ()),
         ("adjusted, baseline", BASELINE),
+        ("Baseline + metastases", BASELINE + ["liver", "lung", "bone", "metastatic"]),
+        ("Baseline + genomic features", BASELINE + ["tmb", "fga"]),
+        ("Baseline + prior treatment", BASELINE + ["prior_arsi", "prior_taxane", "n_prior_agents"]),
         ("adjusted, incl. treatment burden", FULL),
     ):
         table = cox(frame, time, event, covariates=covariates, **kwargs)

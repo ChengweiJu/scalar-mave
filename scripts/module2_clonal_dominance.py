@@ -1,8 +1,4 @@
-"""Turn three Discussion conjectures into measurements.
-
-The manuscript localises a tumour-level process that sets how far the leading
-alleles run, and names three candidates without testing any of them. All three
-are testable from tables already in hand.
+"""Measure amplification, clonal dominance and differences between alleles.
 
 1. AR amplification. The discovery cohort records AR gene-body gain, upstream
    enhancer gain and AR copy number per sample. If amplification accompanies the

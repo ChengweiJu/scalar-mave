@@ -53,7 +53,7 @@ def trial_populations() -> pd.DataFrame:
         ("ctDNA-positive samples", len(positive),
          "draws, not patients: the detection opportunities"),
         ("ctDNA-positive patients (any timepoint)", positive["subject_name"].nunique(),
-         "the manuscript's 621 denominator"),
+         "ctDNA-positive patients"),
         ("baseline samples", int(samples["sample_set"].eq("baseline").sum()), ""),
         ("progression samples", int(samples["sample_set"].eq("progression").sum()), ""),
         ("patients with paired baseline and progression draws",
@@ -72,7 +72,7 @@ def trial_populations() -> pd.DataFrame:
 
 
 def trial_events() -> pd.DataFrame:
-    """Count the AR events by every unit the manuscript might mean."""
+    """Tabulate AR events by observation, patient and allele."""
     calls = pd.read_excel(TRIAL_CALLS, header=1)
     samples = pd.read_excel(TRIAL_SAMPLES, header=1)
     timepoint = samples.set_index("sample_name")["sample_set"].to_dict()
@@ -95,13 +95,13 @@ def trial_events() -> pd.DataFrame:
         ("AR call rows in the published table", len(ar),
          "one row per sample-allele, so a patient seen twice counts twice"),
         ("distinct patient-allele pairs", len(pairs),
-         "the manuscript's 36 total events"),
+         "all events"),
         ("distinct patients with any AR call", ar["subject_name"].nunique(),
-         "the manuscript says 33 patients for the 36 events"),
+         "patients contributing events"),
         ("distinct patient-allele pairs outside the host codon", len(scorable),
-         "the manuscript's 34 scorable events"),
+         "scorable events"),
         ("distinct patients with a scorable allele",
-         scorable["subject_name"].nunique(), "the manuscript's 31 patients"),
+         scorable["subject_name"].nunique(), "patients contributing scorable events"),
         ("distinct alleles reported", pairs["aa_change"].nunique(),
          "every AR change the trial reports, host codon included"),
         ("patients contributing one AR-positive draw",
@@ -262,7 +262,7 @@ def credible_negatives(modelled: pd.DataFrame, observed_alleles: set) -> pd.Data
 
 
 # --------------------------------------------------------------------------- #
-# (C) The ladder the reviewer asks for, on identical candidates
+# (C) Categorical and continuous predictors on a shared candidate set
 # --------------------------------------------------------------------------- #
 
 def classification_ladder(modelled: pd.DataFrame) -> pd.DataFrame:
@@ -330,7 +330,7 @@ def classification_ladder(modelled: pd.DataFrame) -> pd.DataFrame:
            filtered, by_aa,
            "strict Functional + Resistance intersection")
     record("SCALAR top 50", by_aa.nlargest(50, "predicted"), by_aa,
-           "matched to the manuscript's reporting cutoff")
+           "matched to the reporting cutoff")
     record("SCALAR, matched to non-NF size (top 14)",
            by_aa.nlargest(len(not_nf), "predicted"), by_aa,
            "equal budget to dropping Non-functional")
@@ -481,14 +481,15 @@ def host_cooccurrence() -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- #
-# (E) Survival and longitudinal claims the third item asks to separate
+# (E) Supplementary survival comparisons
 # --------------------------------------------------------------------------- #
 
 def survival_claims() -> pd.DataFrame:
     """Re-read the survival comparisons as sample sizes rather than conclusions."""
     rows: List[Dict[str, object]] = []
     continuous = pd.read_csv(ROOT / "results/outcome_continuous_score.csv")
-    groups = pd.read_csv(ROOT / "results/outcome_group_definition.csv")
+    from data_prep.build_ar_survival_cohort import TOP_K, model_ranking
+    groups = model_ranking().head(TOP_K).reset_index()
     rows.append({
         "claim": "group definition table",
         "detail": "; ".join(
