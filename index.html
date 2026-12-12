@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SCALAR Atlas — Clinical Reference Database of Acquired Cancer Drug Resistance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --bg: #f7f9fa;
+    --white: #ffffff;
+    --subtle: #f2f5f7;
+    --line: #e3e9ed;
+    --line-strong: #c8d3da;
+
+    --ink: #101d26;
+    --ink-2: #344755;
+    --muted: #607382;
+
+    --brand: #0e5a6d;
+    --brand-dark: #094150;
+    --brand-tint: #edf6f8;
+    --brand-border: #bddce3;
+
+    --teal: #0f766e;
+    --teal-bg: #edf9f6;
+    --teal-border: #b6e3d7;
+
+    --crimson: #b42318;
+    --crimson-bg: #fef3f2;
+    --crimson-border: #f5c6c2;
+
+    --ochre: #9a5b04;
+    --ochre-bg: #fffbeb;
+    --ochre-border: #f2d58a;
+
+    --slate-bg: #f3f5f7;
+    --slate-border: #d5dde3;
+
+    --shadow-sm: 0 1px 2px rgba(16, 29, 38, 0.04);
+    --shadow-md: 0 8px 28px rgba(16, 29, 38, 0.09);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* EMBL-EBI / AlphaFold DB Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--brand);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 12px; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--line); }
+  @media (max-width: 860px) { .brand-sub { display: none; } }
+
+  .nav {
+    display: flex;
+    align-items: stretch;
+    height: 60px;
+    gap: 6px;
+  }
+  .nav-btn {
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 0 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.14s, border-color 0.14s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--brand); }
+  .nav-btn.active {
+    color: var(--brand-dark);
+    font-weight: 600;
+    border-bottom-color: var(--brand);
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-link {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 6px 11px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    transition: all 0.14s;
+  }
+  .nav-link:hover { color: var(--brand); border-color: var(--brand-border); background: var(--brand-tint); }
+
+  /* Full Hero (View 1) vs Slim Context Banner (Views 2–3) */
+  .hero {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 24px 24px;
+  }
+  .hero.slim .hero-inner { padding: 14px 24px; }
+  .hero.slim .hero-full-only { display: none; }
+  .hero-slim-bar { display: none; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .hero.slim .hero-slim-bar { display: flex; }
+
+  .hero-kicker {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(25px, 2.8vw, 34px);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+  .hero-citation {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 20px;
+    max-width: 820px;
+  }
+
+  /* Prominent AlphaFold-Style Combined Gene + Search Box */
+  .search-wrap {
+    max-width: 820px;
+    display: flex;
+    align-items: stretch;
+    background: var(--white);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 9px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .search-wrap:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(14, 90, 109, 0.11);
+  }
+  .hero-gene-select {
+    flex: 0 0 auto;
+    min-width: 178px;
+    height: 46px;
+    padding: 0 12px;
+    border: none;
+    border-right: 1px solid var(--line);
+    background: var(--subtle);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .hero-gene-select:hover { background: var(--brand-tint); color: var(--brand-dark); }
+  .search-input-box {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .search-input-box input {
+    width: 100%;
+    height: 46px;
+    padding: 0 72px 0 38px;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  @media (max-width: 620px) {
+    .search-wrap { flex-direction: column; }
+    .hero-gene-select { width: 100%; border-right: none; border-bottom: 1px solid var(--line); height: 42px; }
+  }
+  .search-kbd {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 1px 6px;
+    pointer-events: none;
+  }
+  .search-clear {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: var(--subtle);
+    color: var(--ink-2);
+    font-size: 12px;
+    border-radius: 5px;
+    padding: 4px 8px;
+    cursor: pointer;
+    display: none;
+  }
+  .search-clear.visible { display: block; }
+
+  .examples-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  .ex-chip {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--brand-dark);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .ex-chip:hover { background: var(--brand-tint); border-color: var(--brand-border); }
+
+  /* 4-Column Hairline-Divided Metadata Strip (EMBL-EBI style) */
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    gap: 0;
+  }
+  @media (max-width: 760px) { .meta-strip { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+  .meta-cell {
+    padding: 0 18px;
+    border-left: 1px solid var(--line);
+  }
+  .meta-cell:first-child { padding-left: 0; border-left: none; }
+  .meta-cell .mlbl {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .meta-cell .mval {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .meta-cell .msub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  /* Main Container */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 24px 86px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Flush Workspace Card (eliminating nested border fatigue) */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-pad { padding: 20px 22px; }
+  .card-section { padding: 16px 22px; border-bottom: 1px solid var(--line); }
+  .card-section:last-child { border-bottom: none; }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 16px; font-weight: 600; color: var(--ink); margin: 0; }
+  .card-sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+  /* Disciplined 2-Row Selection Controls */
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-row + .ctrl-row {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .v-div {
+    width: 1px;
+    height: 20px;
+    background: var(--line);
+    margin: 0 6px;
+  }
+
+  .pill {
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.13s;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: var(--brand-border); background: var(--brand-tint); color: var(--brand-dark); }
+  .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .pill.active .cnt { color: rgba(255,255,255,0.82); }
+  .pill .cnt { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+  /* Semantic Tier Pills (subtle dot + tint when active) */
+  .pill .tdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .pill.tier-t1.active { background: var(--crimson-bg); border-color: var(--crimson); color: var(--crimson); }
+  .pill.tier-t2.active { background: var(--ochre-bg); border-color: var(--ochre); color: var(--ochre); }
+  .pill.tier-t3.active { background: var(--brand-tint); border-color: var(--brand); color: var(--brand-dark); }
+  .pill.tier-t4.active { background: var(--slate-bg); border-color: var(--ink-2); color: var(--ink); }
+  .pill.tier-t1.active .cnt, .pill.tier-t2.active .cnt, .pill.tier-t3.active .cnt, .pill.tier-t4.active .cnt { color: inherit; opacity: 0.8; }
+
+  .pill.soft.active { background: var(--brand-tint); border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+
+  /* Segmented Control (Table|Cards, Sort, Drug) */
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--white);
+  }
+  .seg button {
+    border: none;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button:hover { background: var(--subtle); }
+  .seg button.active { background: var(--brand-tint); color: var(--brand-dark); font-weight: 600; }
+
+  .ctrl-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sel-sm {
+    padding: 5px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--brand);
+    background: var(--brand);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.13s;
+  }
+  .btn:hover { background: var(--brand-dark); }
+  .btn.outline { background: var(--white); color: var(--ink-2); border-color: var(--line-strong); }
+  .btn.outline:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-tint); }
+  .btn.link { background: transparent; border-color: transparent; color: var(--crimson); padding: 5px 8px; }
+  .btn.link:hover { background: var(--crimson-bg); }
+
+  /* Context Notice Banner (e.g. EGFR T790M alias or ABL1 unranked notice) */
+  .info-banner {
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: var(--brand-tint);
+    border: 1px solid var(--brand-border);
+    color: var(--ink-2);
+    font-size: 12.8px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Publication-Style Domain Track */
+  .track-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .legend-inline { display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  /* Flush Crisp Table */
+  .table-scroll { overflow-x: auto; }
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.clean-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--subtle);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  table.clean-table th.num, table.clean-table td.num { text-align: right; }
+  table.clean-table th.sorted { color: var(--brand-dark); }
+  table.clean-table th:hover { color: var(--brand); }
+  table.clean-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  table.clean-table tbody tr { cursor: pointer; transition: background 0.11s; }
+  table.clean-table tbody tr:hover { background: #f4f9fb; }
+  table.clean-table tbody tr.pinned { background: #eef7f9; }
+  table.clean-table tbody tr:last-child td { border-bottom: none; }
+
+  .chk-cell { width: 34px; text-align: center; cursor: default; }
+  .chk-cell input { accent-color: var(--brand); width: 15px; height: 15px; cursor: pointer; }
+
+  .gene-cell { font-weight: 600; font-style: italic; color: var(--brand-dark); white-space: nowrap; }
+  .gene-cell.bound { color: var(--ochre); }
+  .var-name { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+  .hgvs-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: 5px; }
+
+  /* Badges & Micro-Chips */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .tag.t1 { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-border); }
+  .tag.t2 { background: var(--ochre-bg); color: var(--ochre); border-color: var(--ochre-border); }
+  .tag.t3 { background: var(--brand-tint); color: var(--brand-dark); border-color: var(--brand-border); }
+  .tag.t4 { background: var(--slate-bg); color: var(--muted); border-color: var(--slate-border); }
+  .tag.ok { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
+  .tag.warn { background: var(--ochre-bg); color: var(--ochre); border-color: var(--ochre-border); }
+
+  .bar-inline { display: inline-flex; align-items: center; gap: 8px; min-width: 118px; justify-content: flex-end; }
+  .bar-track { width: 64px; height: 5px; background: #e5ecef; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--brand); }
+  .bar-fill.high { background: var(--crimson); }
+
+  /* Cards Grid View */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+    padding: 16px 22px;
+  }
+  .vcard {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 14px 16px;
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .vcard:hover { border-color: var(--brand-border); box-shadow: var(--shadow-sm); }
+  .vcard.pinned { border-color: var(--brand); background: #f8fcfd; }
+
+  /* Two-Column Context Strip */
+  .two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+  @media (max-width: 880px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Floating Compare / Shortlist Tray (zero chrome when empty) */
+  .compare-tray {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(110px);
+    background: var(--white);
+    border: 1px solid var(--brand-border);
+    box-shadow: var(--shadow-md);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: min(920px, 94vw);
+    z-index: 65;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .compare-tray.open { transform: translateX(-50%) translateY(0); }
+  .pin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--brand-tint);
+    border: 1px solid var(--brand-border);
+    color: var(--brand-dark);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+  .pin-chip button { border: none; background: none; color: var(--brand-dark); cursor: pointer; padding: 0; font-size: 12px; }
+
+  /* Modals & Slide-Over Drawer */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 29, 38, 0.32);
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(550px, 95vw);
+    height: 100vh;
+    background: var(--white);
+    border-left: 1px solid var(--line);
+    box-shadow: -12px 0 36px rgba(16, 29, 38, 0.12);
+    z-index: 90;
+    transform: translateX(102%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .drawer-body { padding: 18px 22px 28px; overflow-y: auto; flex: 1; }
+
+  .modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.96);
+    width: min(980px, 95vw);
+    max-height: 86vh;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    z-index: 95;
+    display: none;
+    flex-direction: column;
+  }
+  .modal.open { display: flex; transform: translate(-50%, -50%) scale(1); }
+
+  .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .dl-item { padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; }
+  .dl-item .k { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 2px; }
+  .dl-item .v { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+  .note-box {
+    padding: 11px 13px;
+    border-radius: 8px;
+    font-size: 12.8px;
+    margin-top: 10px;
+    border: 1px solid var(--line);
+    background: var(--subtle);
+  }
+  .note-box.warn { background: var(--ochre-bg); border-color: var(--ochre-border); }
+  .note-box.alert { background: var(--crimson-bg); border-color: var(--crimson-border); }
+  .note-box.good { background: var(--teal-bg); border-color: var(--teal-border); }
+  .note-box strong { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
+
+  /* Drug-Switch Heatmaps & Dual-Bar Comparator */
+  .hm-table { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+  .hm-table th { padding: 6px 5px; font-size: 11px; font-weight: 600; color: var(--ink-2); text-align: center; white-space: nowrap; }
+  .hm-table th.super {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand-dark);
+    background: var(--brand-tint);
+    border-radius: 4px;
+    padding: 4px 6px;
+  }
+  .hm-table th.left, .hm-table td.left { text-align: left; padding-left: 7px; }
+  .hm-cell {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11.2px;
+    font-weight: 500;
+    text-align: center;
+    padding: 7px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.14s, outline 0.1s;
+  }
+  .hm-cell:hover { outline: 1.5px solid var(--ink); position: relative; z-index: 2; }
+  .hm-cell.dimmed { opacity: 0.2; }
+  .hm-cell.vuln { box-shadow: inset 0 0 0 1.4px var(--teal); font-weight: 600; }
+  .hm-group-gap td { height: 7px; padding: 0; }
+  .hm-col-ok { background: var(--teal-bg) !important; color: var(--teal) !important; border-radius: 4px; }
+
+  .verdict-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 680px) { .verdict-strip { grid-template-columns: 1fr; } }
+  .verdict-box {
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .verdict-box .k { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .verdict-box .v { font-family: var(--font-mono); font-size: 17px; font-weight: 600; margin-top: 2px; }
+
+  .dual-bar-box {
+    position: relative;
+    width: 190px;
+    padding: 2px 0;
+  }
+  .dual-bar-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px dashed var(--teal);
+    pointer-events: none;
+  }
+  .dbar-track { height: 6px; background: #edf1f4; border-radius: 3px; overflow: hidden; margin: 3px 0; }
+  .dbar-fill { height: 100%; border-radius: 3px; }
+
+  /* Screen Diagnostics Upload & Report */
+  .upload-strip {
+    border: 1.5px dashed var(--brand-border);
+    background: var(--brand-tint);
+    border-radius: 9px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .upload-strip.drag { border-color: var(--brand); background: #dff0f5; }
+  .mapper-box {
+    background: var(--subtle);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .mapper-box.open { display: block; }
+  .mapper-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+  .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+  @media (max-width: 760px) { .metric-row { grid-template-columns: 1fr; } }
+  .metric-box { padding: 13px 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .metric-box .k { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric-box .big { font-family: var(--font-mono); font-size: 21px; font-weight: 600; margin: 3px 0; }
+  .metric-box .desc { font-size: 12px; color: var(--muted); }
+  pre.json-pre {
+    background: #f6f8fa;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    overflow-x: auto;
+  }
+
+  /* Tooltip & Toast */
+  .tooltip {
+    position: fixed;
+    z-index: 200;
+    pointer-events: none;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 12px;
+    max-width: 280px;
+    box-shadow: 0 8px 24px rgba(16, 29, 38, 0.24);
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  .tooltip.show { opacity: 1; }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    background: var(--white);
+    padding: 20px 24px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  footer a { color: var(--brand); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- EMBL-EBI / AlphaFold DB Top Bar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="switchView('explorer')">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16"/>
+          <polyline points="5 15 10 10 14 13 19 6"/>
+          <circle cx="19" cy="6" r="1.8" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="brand-title">SCALAR Atlas</span>
+      <span class="brand-sub">Selection-Calibrated Landscape of Acquired Resistance</span>
+    </div>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <button class="nav-btn active" data-view="explorer" onclick="switchView('explorer')">Variant Explorer</button>
+      <button class="nav-btn" data-view="switches" onclick="switchView('switches')">Drug-Switch Maps</button>
+      <button class="nav-btn" data-view="diagnostics" onclick="switchView('diagnostics')">Screen Diagnostics</button>
+    </nav>
+
+    <div class="nav-right">
+      <a class="nav-link" href="https://github.com/ChengweiJu/scalar-mave" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<!-- Search-First Hero (Full on View 1, Slim Context Bar on Views 2–3) -->
+<section class="hero" id="heroSection">
+  <div class="hero-inner">
+    <div class="hero-full-only">
+      <div class="hero-kicker">Reference Atlas · v1.0 · Client-Side Browser</div>
+      <h1>Clinical Reference Atlas of Acquired Cancer Drug Resistance</h1>
+      <p class="hero-citation">
+        Companion resource to <em>Genetic context and treatment history govern clinical cancer drug-resistance hotspots</em>.
+        Search single variants or paste a multi-mutation ctDNA list (e.g. <code>L702H, H875Y, W742C</code>) across five core calibrated oncogenes and three scope-boundary systems.
+      </p>
+
+      <div class="search-wrap">
+        <select id="heroGeneSelect" class="hero-gene-select" onchange="selectGene(this.value)" aria-label="Select target gene">
+          <option value="ALL">All 8 Targets (16,820)</option>
+          <optgroup label="Core Calibrated (5)">
+            <option value="AR" selected>AR — Prostate (1,718)</option>
+            <option value="FGFR2">FGFR2 — CCA (3,752)</option>
+            <option value="MET">MET — NSCLC (5,120)</option>
+            <option value="EGFR">EGFR — NSCLC (1,582)</option>
+            <option value="BCR::ABL1">BCR::ABL1 — CML (1,582)</option>
+          </optgroup>
+          <optgroup label="Scope-Boundary (3)">
+            <option value="ALK">ALK — NSCLC (381)</option>
+            <option value="KRAS">KRAS — G12C (2,668)</option>
+            <option value="ABL1">ABL1 — Asciminib (17)</option>
+          </optgroup>
+        </select>
+        <div class="search-input-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearch" type="text" placeholder="Search AR variants or paste a list (e.g. H875Y, L702H, W742C)..." />
+          <span class="search-kbd" id="searchKbd">/</span>
+          <button id="clearSearchBtn" class="search-clear" onclick="clearSearch()">Clear</button>
+        </div>
+      </div>
+
+      <div class="examples-row">
+        <span>Examples:</span>
+        <button class="ex-chip" onclick="jumpVariant('AR','H875Y')">AR H875Y</button>
+        <button class="ex-chip" onclick="jumpVariant('AR','W742C')">AR W742C</button>
+        <button class="ex-chip" onclick="jumpVariant('FGFR2','V564F')">FGFR2 V564F</button>
+        <button class="ex-chip" onclick="jumpVariant('FGFR2','A567V')">FGFR2 A567V</button>
+        <button class="ex-chip" onclick="jumpVariant('MET','Y1230C')">MET Y1230C</button>
+        <button class="ex-chip" onclick="jumpVariant('EGFR','L792H')">EGFR L792H</button>
+        <button class="ex-chip" onclick="jumpVariant('ALK','G1202R')">ALK G1202R</button>
+        <button class="ex-chip" onclick="jumpVariant('KRAS','Q61H')">KRAS Q61H</button>
+        <button class="ex-chip" onclick="jumpVariant('ABL1','T315I')">ABL1 T315I</button>
+        <button class="ex-chip" onclick="batchExample()" style="background:var(--brand-tint);border-color:var(--brand-border);">Multi-variant: L702H, H875Y, W742C</button>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-cell">
+          <div class="mlbl">Scored Atlas Pairs</div>
+          <div class="mval">16,820</div>
+          <div class="msub">13,754 core · 3,066 boundary</div>
+        </div>
+        <div class="meta-cell">
+          <div class="mlbl">Clinical Coverage</div>
+          <div class="mval">8 Targets</div>
+          <div class="msub">&gt;11,600 deduplicated tumours</div>
+        </div>
+        <div class="meta-cell">
+          <div class="mlbl">Top 5% Score Capture</div>
+          <div class="mval" style="color:var(--crimson);">76.7%</div>
+          <div class="msub">2,019 / 2,633 events (15.3×)</div>
+        </div>
+        <div class="meta-cell">
+          <div class="mlbl">Bottom 75% · Switch Hints</div>
+          <div class="mval" style="color:var(--teal);">12.0% · 364</div>
+          <div class="msub">6.2× depleted · 98.2% unseen</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slim-bar">
+      <div>
+        <strong id="slimTitle" style="font-family:var(--font-serif);font-size:19px;color:var(--ink);"></strong>
+        <span id="slimSub" style="font-size:13px;color:var(--muted);margin-left:10px;"></span>
+      </div>
+      <button class="btn outline" onclick="switchView('explorer');document.getElementById('globalSearch').focus();">← Search Variants</button>
+    </div>
+  </div>
+</section>
+
+<main>
+  <!-- ==================== VIEW 1: VARIANT EXPLORER ==================== -->
+  <section id="view-explorer" class="view active">
+    <div class="card">
+      <!-- Row 1 + Row 2 Flush Control Header -->
+      <div class="card-section">
+        <div class="ctrl-row" id="geneRow"></div>
+        <div class="ctrl-row" id="drugRow" style="display:none;"></div>
+        <div class="ctrl-row" id="tierRow"></div>
+        <div class="ctrl-row">
+          <span class="ctrl-label">Quick Filter</span>
+          <button class="pill soft" id="cutAll" onclick="setCutoff('ALL')">All scores</button>
+          <button class="pill soft" id="cutTop5" onclick="setCutoff('TOP5')">Top 5% (≥95th)</button>
+          <button class="pill soft" id="cutTop50" onclick="setCutoff('TOP50')">Top 50</button>
+          <span class="v-div"></span>
+          <button class="pill soft" id="togClin" onclick="toggleFlag('onlyClin')">Clinically observed</button>
+          <button class="pill soft" id="togBlind" onclick="toggleFlag('onlyBlind')">Blind-spot flagged <span class="cnt" id="cntBlind"></span></button>
+          <button class="pill soft" id="togSwitch" onclick="toggleFlag('onlySwitch')">Switch hint <span class="cnt" id="cntSwitch"></span></button>
+          <button class="btn link" id="resetBtn" onclick="resetFilters()" style="display:none;">Reset filters</button>
+
+          <div class="ctrl-right">
+            <select id="sortSelect" class="sel-sm" onchange="onSortSelect()" aria-label="Sort order">
+              <option value="clinical">Sort: Clinical Priority</option>
+              <option value="rank">Sort: SCALAR Rank</option>
+              <option value="events">Sort: Clinical Events</option>
+              <option value="pct">Sort: Percentile</option>
+              <option value="variant">Sort: Codon Position</option>
+            </select>
+            <div class="seg" role="group" aria-label="View mode">
+              <button id="modeTableBtn" class="active" onclick="setViewMode('table')">Table</button>
+              <button id="modeCardsBtn" onclick="setViewMode('cards')">Cards</button>
+            </div>
+            <button class="btn outline" onclick="exportFiltered('tsv')" title="Download all filtered rows as TSV">Export TSV</button>
+            <button class="btn outline" onclick="exportFiltered('csv')" title="Download all filtered rows as CSV">CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Notice (e.g. EGFR T790M alias or ABL1 unranked catalogue) -->
+      <div id="contextNoticeWrap" style="padding:12px 22px 0;display:none;"></div>
+
+      <!-- Domain / Residue Sequence Track -->
+      <div class="card-section" id="trackSection">
+        <div class="track-head">
+          <span id="trackTitle" style="font-weight:600;"></span>
+          <div class="legend-inline">
+            <span><span class="legend-dot" style="background:#b42318"></span>Tier 1 Confirmed</span>
+            <span><span class="legend-dot" style="background:#c47f17"></span>Tier 2 Surveillance</span>
+            <span><span class="legend-dot" style="background:#0e5a6d"></span>Tier 3 Intermediate</span>
+            <span><span class="legend-dot" style="background:#cbd5dc"></span>Tier 4 Unenriched</span>
+            <span style="color:var(--brand);font-size:11px;">(click dot to inspect)</span>
+          </div>
+        </div>
+        <svg id="trackSvg" viewBox="0 0 1160 162" style="width:100%;height:162px;display:block;"></svg>
+      </div>
+
+      <!-- Table or Cards Output -->
+      <div id="explorerOutput"></div>
+
+      <!-- Footer Pagination -->
+      <div class="card-section" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--subtle);" id="pagerBar"></div>
+    </div>
+
+    <!-- Bottom Reference Overview Strip -->
+    <div class="two-col">
+      <div class="card card-pad" style="margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Core Atlas Clinical Event Capture</h2>
+            <p class="card-sub">Exact cumulative capture of 2,633 clinical events across 13,753 scorable core pairs.</p>
+          </div>
+        </div>
+        <div id="enrichmentWrap"></div>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Target System Overview</h2>
+            <p class="card-sub">Click any system to filter the explorer above.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="clean-table" style="font-size:12.2px;">
+            <thead>
+              <tr>
+                <th>Target</th>
+                <th>Calibration Architecture</th>
+                <th class="num">Pairs</th>
+                <th class="num">T1 / T2</th>
+              </tr>
+            </thead>
+            <tbody id="sysSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: DRUG-SWITCH MAPS ==================== -->
+  <section id="view-switches" class="view">
+    <!-- Interactive Drug-Switch Comparator -->
+    <div class="card card-pad">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Sequential-Therapy Drug-Switch Comparator</h2>
+          <p class="card-sub">Compare escape scores between a failed inhibitor and a candidate next-line inhibitor. Dashed teal threshold marks the candidate sensitivity window (score ≤ 0.50).</p>
+        </div>
+        <div class="seg">
+          <button id="simBtnFgfr" class="active" onclick="setSimGene('FGFR2')"><em>FGFR2</em> (6 Inhibitors)</button>
+          <button id="simBtnMet" onclick="setSimGene('MET')"><em>MET</em> (10 ATP-TKIs)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-row" style="margin-bottom:12px;" id="simPresets"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px;">
+        <div>
+          <label style="font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Failed Current Inhibitor</label>
+          <select id="simFrom" class="sel-sm" style="width:100%;padding:8px 10px;" onchange="renderSim()"></select>
+        </div>
+        <div>
+          <label style="font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Candidate Next-Line Inhibitor</label>
+          <select id="simTo" class="sel-sm" style="width:100%;padding:8px 10px;" onchange="renderSim()"></select>
+        </div>
+        <button class="btn outline" style="height:35px;" onclick="swapSim()">⇄ Swap</button>
+      </div>
+
+      <div class="ctrl-row" style="margin-bottom:12px;">
+        <button class="pill soft active" id="simEscOnlyBtn" onclick="toggleSimEscOnly()">Show only alleles escaping current drug (&gt; 0.50)</button>
+      </div>
+
+      <div class="verdict-strip" id="simVerdict"></div>
+
+      <div class="table-scroll" style="border:1px solid var(--line);border-radius:8px;">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Allele</th>
+              <th>Class</th>
+              <th class="num" id="simHFrom">Current</th>
+              <th class="num" id="simHTo">Next-Line</th>
+              <th class="num">Δ Shift</th>
+              <th>Visual Profile (threshold = 0.50)</th>
+              <th>Switch Classification</th>
+            </tr>
+          </thead>
+          <tbody id="simBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FGFR2 Heatmap with Polyclonal Selector -->
+    <div class="card card-pad">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title"><em>FGFR2</em> Cross-Inhibitor Sensitivity Matrix (NCI-H1581 log<sub>2</sub> enrichment)</h2>
+          <p class="card-sub">Check 1 or more co-occurring alleles on the left to highlight inhibitors keeping <strong>all selected clones</strong> inside the candidate sensitivity window (≤ 0.50). Click any allele name to open its clinical card.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="pill soft" id="spotFgfrBtn" onclick="toggleHmSpot('fgfr')">Highlight ≤ 0.50</button>
+          <button class="btn outline" onclick="exportMatrixCSV('fgfr')">Export CSV</button>
+        </div>
+      </div>
+      <div id="fgfrPolyNote" style="display:none;margin-bottom:10px;"></div>
+      <div class="table-scroll" id="fgfrHm"></div>
+    </div>
+
+    <!-- MET Heatmap Grouped by Reciprocity Class -->
+    <div class="card card-pad">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title"><em>MET</em> Conformational Reciprocity Matrix (+Ex14 synonymous-centred ROSACE score)</h2>
+          <p class="card-sub">Rows grouped by resistance class to highlight Type I ↔ Type II reciprocity (Y1230C/S/H +2.36 vs −0.52, <em>P</em> = 4.3×10<sup>−4</sup>; L1195F &amp; F1200L/I +2.79 vs +0.77, <em>P</em> = 1.0×10<sup>−4</sup>) alongside pan-class D1228/G1163/L1195V escape. Check multiple alleles to test polyclonal coverage.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="pill soft" id="spotMetBtn" onclick="toggleHmSpot('met')">Highlight ≤ 0.50</button>
+          <button class="btn outline" onclick="exportMatrixCSV('met')">Export CSV</button>
+        </div>
+      </div>
+      <div id="metPolyNote" style="display:none;margin-bottom:10px;"></div>
+      <div class="table-scroll" id="metHm"></div>
+    </div>
+
+    <!-- Clinical Longitudinal Switching Summary: AR & EGFR -->
+    <div class="two-col">
+      <div class="card card-pad" style="margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title"><em>AR</em> Longitudinal Therapy-Switch Dynamics (mCRPC)</h2>
+            <p class="card-sub">Serial plasma retention across Virtanen et al. (86 observations, 52 patients) and MSK-CHORD outcomes.</p>
+          </div>
+        </div>
+        <div class="note-box good" style="margin-top:0;">
+          <strong>Regimen-Cleared Switches (Bicalutamide → Enzalutamide)</strong>
+          <strong>W742C / W742L</strong> act as first-generation bicalutamide agonists yet remain sensitive to second-generation enzalutamide: <strong>0/9 observations retained</strong> (4/4 enzalutamide-switch intervals cleared despite 7.9%–40.1% follow-up ctDNA). <strong>F877L</strong> confers enzalutamide/apalutamide agonism and may remain sensitive to darolutamide or non-ARPI therapy.
+        </div>
+        <div class="note-box alert">
+          <strong>Persistent Steroid-Promiscuous Hotspots</strong>
+          Canonical hotspots persist across sequential regimens (<strong>L702H</strong> 95.5%, <strong>T878A</strong> 92.3%, <strong>H875Y</strong> 66.7%; patient retention 75.0% vs 31.2%, adjusted OR = 8.67) and associate with shorter next-line ARPI duration (adjusted HR = 1.94, <em>P</em> = 0.015). Note glucocorticoid activation of L702H under prednisone-paired regimens.
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title"><em>EGFR</em> Sequential Clearance &amp; Tertiary Escape (AURA3 / FLAURA)</h2>
+            <p class="card-sub">Paired Guardant360 plasma from randomized Phase III trials (<em>N</em> = 80 AURA3; <em>N</em> = 188 FLAURA).</p>
+          </div>
+        </div>
+        <div class="note-box good" style="margin-top:0;">
+          <strong>Osimertinib Clears Unrescued T790M Clones</strong>
+          Detectable T790M dropped to <strong>47.5% (29/61)</strong> on osimertinib versus <strong>84.2% (16/19)</strong> on chemotherapy (adjusted OR = 0.112, <em>P</em> = 0.0030), falling to <strong>28.9% (13/45)</strong> in patients without tertiary on-target escape.
+        </div>
+        <div class="note-box warn">
+          <strong>Tertiary Rescue &amp; Allelic Phasing Rule (T790M + C797S)</strong>
+          All <strong>15/15</strong> patients acquiring a tertiary SNV (C797S/G, L792H/F, G796S; 14/15 in CompMax top 50) co-retained T790M (<em>P</em> = 7.0×10<sup>−7</sup>). When T790M and C797S occur in <em>cis</em>, third-generation and 1G+3G TKIs fail (evaluate 4G allosteric/non-covalent EGFRi or chemo/amivantamab); when in <em>trans</em>, 1G+3G combinations may retain activity. Standard short-read ctDNA panels rarely phase distant alleles directly.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: SCREEN DIAGNOSTICS ==================== -->
+  <section id="view-diagnostics" class="view">
+    <div class="card card-pad">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Saturation Screen Diagnostics &amp; Calibration Router (SCALAR Modules 1–2)</h2>
+          <p class="card-sub">For translational and functional-genomics teams: verify whether a saturation drug screen has sufficient oncogene-addicted dynamic range (SNR<sub>99</sub>) and identify untreated-function confounding (<em>r</em><sub>map</sub>) before clinical variant triage. Runs 100% locally in your browser.</p>
+        </div>
+      </div>
+
+      <!-- Decoupled Upload Strip -->
+      <div class="upload-strip" id="uploadStrip">
+        <div>
+          <div style="font-weight:600;font-size:14.5px;color:var(--ink);">Analyze Your Saturation Screen (CSV / TSV)</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Supports standard MAVE tables and MaveDB <code>hgvs_pro</code> files (auto-recognizes <code>p.=</code> synonymous and excludes stop-gained/nonsense from missense).</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label class="btn" style="cursor:pointer;">
+            Upload CSV / TSV
+            <input type="file" id="csvFile" accept=".csv,.tsv,.txt" style="display:none;" />
+          </label>
+          <button class="btn outline" onclick="downloadSampleCSV()">Download Sample CSV</button>
+        </div>
+      </div>
+
+      <!-- Interactive Column Mapper (opens automatically on upload) -->
+      <div class="mapper-box" id="mapperBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:13px;" id="mapperFileName">Column Mapping &amp; Assay Platform</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Verify auto-detected columns below and click Run Diagnostics</span>
+        </div>
+        <div class="mapper-grid">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px;">Drug-Escape Score Column *</label>
+            <select id="mapDrug" class="sel-sm" style="width:100%;"></select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px;">Untreated Baseline Column (optional)</label>
+            <select id="mapFunc" class="sel-sm" style="width:100%;"></select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px;">Consequence / HGVS Column</label>
+            <select id="mapCons" class="sel-sm" style="width:100%;"></select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px;">Assay Platform</label>
+            <select id="mapPlat" class="sel-sm" style="width:100%;">
+              <option value="pe">Prime editing / PEER-seq / SGE (SNR₉₉ ≥ 5.0)</option>
+              <option value="cdna">cDNA DMS / Ba/F3 overexpression (SNR₉₉ ≥ 2.0)</option>
+              <option value="twocell">Two-cell assay (drug + independent activation)</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn" style="width:100%;justify-content:center;" onclick="computeUploadedDiagnostics()">Run Diagnostics</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Decoupled Benchmark Preset Bar -->
+      <div class="ctrl-row" style="margin-bottom:16px;">
+        <span class="ctrl-label">Reference Benchmarks</span>
+        <button class="pill soft active" id="preAr" onclick="runPreset('ar')">AR LNCaP PE (Pass · Orthogonalize)</button>
+        <button class="pill soft" id="preAlk" onclick="runPreset('alk')">ALK H2228 Alectinib (FAIL · Bypassed)</button>
+        <button class="pill soft" id="preMet" onclick="runPreset('met')">MET ΔEx14 Ba/F3 (Caution · Pair +Ex14)</button>
+      </div>
+
+      <div id="diagResult"></div>
+
+      <div style="margin-top:14px;font-size:12px;color:var(--muted);">
+        Need Module 3 CompMax background pooling or full batch export? Use the command-line package: <code>pip install -e .</code> → <code>scalar-mave audit</code> (<a href="https://github.com/ChengweiJu/scalar-mave" target="_blank" rel="noopener" style="color:var(--brand);">GitHub</a>).
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Multi-Variant Shortlist / Compare Tray -->
+<div class="compare-tray" id="compareTray">
+  <span style="font-size:12.5px;font-weight:600;color:var(--ink);">Selected (<span id="pinCount">0</span>):</span>
+  <div id="pinChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+  <div style="margin-left:auto;display:flex;gap:6px;">
+    <button class="btn" onclick="openCompareModal()">Compare Side-by-Side</button>
+    <button class="btn outline" onclick="copyMtbSummary()">Copy MTB Note</button>
+    <button class="btn outline" onclick="exportShortlistTSV()">Export TSV</button>
+    <button class="btn link" onclick="clearPins()">Clear</button>
+  </div>
+</div>
+
+<!-- Backdrop -->
+<div class="backdrop" id="backdrop" onclick="closeOverlays()"></div>
+
+<!-- Clinical Detail Slide-Over Drawer -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div id="drawerHead"></div>
+    <button class="btn outline" onclick="closeOverlays()">Close</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- Side-by-Side Comparison Modal -->
+<div class="modal" id="compareModal" role="dialog" aria-modal="true" aria-label="Variant comparison">
+  <div class="drawer-head">
+    <div>
+      <h2 style="margin:0;font-size:17px;font-weight:600;">Side-by-Side Variant Comparison</h2>
+      <div style="font-size:12.5px;color:var(--muted);">Selected patient or candidate variants across calibrated SCALAR fields.</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" onclick="copyMtbSummary()">Copy MTB Summary</button>
+      <button class="btn outline" onclick="exportShortlistTSV()">Export TSV</button>
+      <button class="btn outline" onclick="closeOverlays()">Close</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="compareModalBody"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<div class="toast" id="toast"></div>
+
+<footer>
+  <strong>SCALAR Reference Atlas (v1.0)</strong> · Cheng-Wei Ju, California Institute of Technology ·
+  <a href="https://github.com/ChengweiJu/scalar-mave" target="_blank" rel="noopener">github.com/ChengweiJu/scalar-mave</a><br/>
+  <span style="font-size:11.5px;">For research and variant-triage decision support only. Functional scores alone do not justify discontinuing an active therapy.</span>
+</footer>
+
+<script src="atlas_bundle.js"></script>
+<script>
+// ==================== DATA & TRANSCRIPT MAP ====================
+const C = Object.fromEntries(window.SCALAR_COLS.map((k, i) => [k, i]));
+const ROWS = window.SCALAR_ROWS;
+const GENE_ORDER = ["AR", "FGFR2", "MET", "EGFR", "BCR::ABL1", "ALK", "KRAS", "ABL1"];
+const CORE_GENES = new Set(["AR", "FGFR2", "MET", "EGFR", "BCR::ABL1"]);
+const TRANSCRIPT_MAP = {
+  "AR": "NM_000044.6", "FGFR2": "NM_000141.5", "MET": "NM_000245.4",
+  "EGFR": "NM_005228.5", "BCR::ABL1": "NM_005157.6", "ALK": "NM_004304.5",
+  "KRAS": "NM_004985.5", "ABL1": "NM_005157.6"
+};
+const GENE_DOMAIN = {
+  "AR": "Ligand-binding domain (exons 4–8)", "FGFR2": "Kinase domain",
+  "MET": "Kinase domain (exons 15–21)", "EGFR": "Kinase domain (exons 18–21)",
+  "BCR::ABL1": "ABL1 kinase domain", "ALK": "Kinase domain (exons 22–23)",
+  "KRAS": "G-domain (G12C cis-screen)", "ABL1": "Myristoyl / ATP / SH3 domains (unranked boundary)"
+};
+const GENE_ARCH = {
+  "AR": "Orthogonalized prime editing", "FGFR2": "Two-cell drug + activation",
+  "MET": "Isogenic Ba/F3 CompMax", "EGFR": "PC-9 PEER-seq CompMax",
+  "BCR::ABL1": "Coupled Ba/F3 + supply", "ALK": "Boundary: pathway addiction",
+  "KRAS": "Boundary: allele phase / amp.", "ABL1": "Boundary: pocket / editor scope"
+};
+
+// Exact published Atlas flag definitions (matching 02_build_scalar_atlas.py:487-488)
+const BLIND_RE = /high risk|attenuated|masked|gate 1|gate 4|low-activation|endogenous/i;
+const NO_SWITCH_RE = /^(monitor|no |outside|cross-check|cis-g12c)/i;
+function isBlindFlagged(r) { return BLIND_RE.test(String(r[C.Host_BlindSpot_Flag] || "")); }
+function hasSwitchHint(r) {
+  const sw = String(r[C.Collateral_Sensitivity_Hint] || "").trim();
+  return sw.length > 0 && !NO_SWITCH_RE.test(sw);
+}
+function isCrossResistantHint(sw) {
+  return /broad cross-class escape|cross-resistant|no validated/i.test(String(sw || ""));
+}
+function tierNum(t) {
+  const m = String(t || "").match(/Tier (\d)/);
+  return m ? parseInt(m[1], 10) : 3;
+}
+function plainRegime(raw) {
+  const s = String(raw || "");
+  if (/Regime 1/i.test(s)) return "Baseline-orthogonalized prime editing (removes loss-of-function confounding)";
+  if (/Two-cell/i.test(s)) return "Two-cell paired screen (drug escape paired with autonomous MCF10A activation)";
+  if (/CompMax/i.test(s) && /PEER/i.test(s)) return "Dual-background CompMax pooling (ex19del + ex19del/T790M)";
+  if (/CompMax/i.test(s)) return "Dual-background CompMax pooling (driver ΔEx14 + wild-type +Ex14)";
+  if (/Supply/i.test(s)) return "Coupled Ba/F3 viability screen integrated with trinucleotide mutational supply";
+  if (/Gate 1/i.test(s)) return "Scope limit: requires oncogene-addicted cell line (bypassed H2228 fails QC)";
+  if (/Cis-only/i.test(s)) return "Scope limit: accurately scores cis second-site SNVs only (not trans or amplification)";
+  if (/Editor|Pocket/i.test(s)) return "Scope limit: third-line escape exits myristoyl pocket beyond targeted editing";
+  return s;
+}
+function shortActionChip(r) {
+  const sw = String(r[C.Collateral_Sensitivity_Hint] || "");
+  if (/bicalutamide|suppressed by 2G|w742/i.test(sw)) return `<span class="tag ok">Bicalutamide flip → Enz-sensitive</span>`;
+  if (/darolutamide/i.test(sw)) return `<span class="tag ok">Consider darolutamide / non-ARPI</span>`;
+  if (/broad cross-class escape/i.test(sw)) return `<span class="tag t1">Broad cross-class escape</span>`;
+  if (/Type II/i.test(sw) && /sensitive|vulnerab/i.test(sw)) return `<span class="tag ok">→ Type II TKI sensitive</span>`;
+  if (/Type I/i.test(sw) && /sensitive|vulnerab/i.test(sw)) return `<span class="tag ok">→ Type I TKI sensitive</span>`;
+  if (/tinengotinib/i.test(sw) && /lirafugratinib/i.test(sw)) return `<span class="tag ok">→ Lirafugratinib / Tinengotinib</span>`;
+  if (/futibatinib/i.test(sw) && /lirafugratinib/i.test(sw)) return `<span class="tag ok">→ Futibatinib / Lirafugratinib</span>`;
+  if (/tinengotinib/i.test(sw)) return `<span class="tag ok">→ Tinengotinib</span>`;
+  if (/futibatinib/i.test(sw)) return `<span class="tag ok">→ Futibatinib</span>`;
+  if (/lirafugratinib/i.test(sw)) return `<span class="tag ok">→ Lirafugratinib</span>`;
+  if (/4G allosteric|non-covalent/i.test(sw)) return `<span class="tag warn">Check T790M phase (cis→4G / trans→1G+3G)</span>`;
+  if (/quinazoline|afatinib/i.test(sw)) return `<span class="tag ok">→ 1G/2G TKI if T790M−</span>`;
+  if (/nilotinib|asciminib/i.test(sw)) return `<span class="tag ok">→ Nilotinib / Asciminib</span>`;
+  if (/lorlatinib/i.test(sw) && /cross-resistant/i.test(sw)) return `<span class="tag t1">Compound / next-gen ALK-TKI needed</span>`;
+  if (/lorlatinib/i.test(sw)) return `<span class="tag ok">→ Next-gen ALK TKI</span>`;
+  if (/pan-RAS|SOS1|SHP2/i.test(sw)) return `<span class="tag warn">Monitor amp. / non-G12Ci</span>`;
+  return "";
+}
+
+// Pre-index codons, sibling drug rows, and per-gene stats
+const ROW_CODON = new Int32Array(ROWS.length);
+const ROW_BLIND = new Uint8Array(ROWS.length);
+const ROW_SWITCH = new Uint8Array(ROWS.length);
+const GENE_COUNT = {}, GENE_T1 = {}, GENE_T2 = {}, GENE_DRUGS = {};
+const SIBLING_MAP = new Map(); // "Gene|Variant" -> [idx, ...]
+
+for (const g of GENE_ORDER) { GENE_COUNT[g] = 0; GENE_T1[g] = 0; GENE_T2[g] = 0; GENE_DRUGS[g] = new Map(); }
+for (let i = 0; i < ROWS.length; i++) {
+  const r = ROWS[i];
+  const g = r[C.Gene];
+  const d = r[C.Drug];
+  const m = String(r[C.Variant] || "").match(/(\d+)/);
+  ROW_CODON[i] = m ? parseInt(m[1], 10) : -1;
+  ROW_BLIND[i] = isBlindFlagged(r) ? 1 : 0;
+  ROW_SWITCH[i] = hasSwitchHint(r) ? 1 : 0;
+  GENE_COUNT[g] = (GENE_COUNT[g] || 0) + 1;
+  GENE_DRUGS[g].set(d, (GENE_DRUGS[g].get(d) || 0) + 1);
+  const tn = tierNum(r[C.Module4_Evidence_Tier]);
+  if (tn === 1) GENE_T1[g]++; else if (tn === 2) GENE_T2[g]++;
+  const key = `${g}|${r[C.Variant]}`;
+  if (!SIBLING_MAP.has(key)) SIBLING_MAP.set(key, []);
+  SIBLING_MAP.get(key).push(i);
+}
+
+// ==================== APPLICATION STATE ====================
+const S = {
+  view: "explorer",
+  gene: "AR",
+  drug: "ALL",
+  tier: "ALL",
+  cutoff: "ALL",
+  query: "",
+  onlyClin: false,
+  onlyBlind: false,
+  onlySwitch: false,
+  sortBy: "clinical",
+  sortDir: 1,
+  viewMode: "table",
+  page: 0,
+  pageSize: 25,
+  filtered: [],
+  pinned: []
+};
+
+function switchView(v) {
+  S.view = v;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
+  const hero = document.getElementById("heroSection");
+  hero.classList.toggle("slim", v !== "explorer");
+  if (v === "switches") {
+    document.getElementById("slimTitle").textContent = "Drug-Switch Maps";
+    document.getElementById("slimSub").textContent = "Residue-level cross-inhibitor vulnerability across FGFR2, MET, AR and EGFR";
+  } else if (v === "diagnostics") {
+    document.getElementById("slimTitle").textContent = "Screen Diagnostics";
+    document.getElementById("slimSub").textContent = "Client-side synonymous SNR₉₉ qualification & architecture-aware calibration router";
+  }
+}
+
+function tierTagClass(t) { return "t" + tierNum(t); }
+function tierShort(t) { return "Tier " + tierNum(t); }
+function tierDotColor(t) {
+  const n = tierNum(t);
+  return n === 1 ? "#b42318" : (n === 2 ? "#c47f17" : (n === 3 ? "#0e5a6d" : "#cbd5dc"));
+}
+
+const GENE_PLACEHOLDERS = {
+  "ALL": "Search any gene, variant, inhibitor, or paste a list (e.g. FGFR2 V564F, L792H, osimertinib)...",
+  "AR": "Search AR variants or paste a list (e.g. H875Y, L702H, W742C, F877L, C687Y)...",
+  "FGFR2": "Search FGFR2 variants or drug (e.g. V564F, N549H, A567V, pemigatinib, futibatinib)...",
+  "MET": "Search MET variants (e.g. Y1230C, D1228N, L1195V, F1200I, G1163R)...",
+  "EGFR": "Search EGFR variants (e.g. C797S, L792H, L718V, G796S, T790M)...",
+  "BCR::ABL1": "Search BCR::ABL1 variants (e.g. T315I, Y253H, E255K, F317L)...",
+  "ALK": "Search ALK variants (e.g. G1202R, I1171N, L1196M, F1174L)...",
+  "KRAS": "Search KRAS variants (e.g. Y96C, H95D, R68S, Q61H, G12D)...",
+  "ABL1": "Search ABL1–asciminib alleles (e.g. A337T, P465S, T315I, F359V, M244V)..."
+};
+
+// ==================== SELECTION CONTROLS ====================
+function renderGeneAndDrugRows() {
+  const heroSel = document.getElementById("heroGeneSelect");
+  if (heroSel) heroSel.value = S.gene;
+  const gs = document.getElementById("globalSearch");
+  if (gs) gs.placeholder = GENE_PLACEHOLDERS[S.gene] || GENE_PLACEHOLDERS.ALL;
+
+  const mk = (g, label, cnt) => `<button class="pill ${S.gene === g ? "active" : ""}" onclick="selectGene('${g}')"><span>${g === "ALL" ? label : `<em>${label}</em>`}</span><span class="cnt">${cnt.toLocaleString()}</span></button>`;
+  let html = `<span class="ctrl-label">Target</span>` + mk("ALL", "All 8", ROWS.length);
+  html += `<span class="v-div"></span><span class="ctrl-label">Core</span>`;
+  GENE_ORDER.slice(0, 5).forEach(g => { html += mk(g, g, GENE_COUNT[g]); });
+  html += `<span class="v-div"></span><span class="ctrl-label">Boundary</span>`;
+  GENE_ORDER.slice(5).forEach(g => { html += mk(g, g, GENE_COUNT[g]); });
+  document.getElementById("geneRow").innerHTML = html;
+
+  const dRow = document.getElementById("drugRow");
+  if (S.gene !== "ALL" && GENE_DRUGS[S.gene].size > 1) {
+    dRow.style.display = "flex";
+    const entries = Array.from(GENE_DRUGS[S.gene].entries());
+    let dh = `<span class="ctrl-label">Assayed Drug (${S.gene})</span>`;
+    dh += `<button class="pill soft ${S.drug === "ALL" ? "active" : ""}" onclick="selectDrug('ALL')">All drugs <span class="cnt">${GENE_COUNT[S.gene].toLocaleString()}</span></button>`;
+    entries.forEach(([d, c]) => {
+      dh += `<button class="pill soft ${S.drug === d ? "active" : ""}" onclick="selectDrug('${d.replace(/'/g, "\\'")}')">${d} <span class="cnt">${c.toLocaleString()}</span></button>`;
+    });
+    dRow.innerHTML = dh;
+  } else {
+    dRow.style.display = "none";
+  }
+}
+
+function renderTierRow(scopedCounts) {
+  const [tot, t1, t2, t3, t4, bCnt, swCnt] = scopedCounts;
+  document.getElementById("cntBlind").textContent = bCnt.toLocaleString();
+  document.getElementById("cntSwitch").textContent = swCnt.toLocaleString();
+
+  const pills = [
+    { k: "ALL", cls: "", dot: null, lbl: "All Tiers", c: tot },
+    { k: "Tier 1", cls: "tier-t1", dot: "#b42318", lbl: "Tier 1 Confirmed", c: t1 },
+    { k: "Tier 2", cls: "tier-t2", dot: "#c47f17", lbl: "Tier 2 Surveillance", c: t2 },
+    { k: "Tier 3", cls: "tier-t3", dot: "#0e5a6d", lbl: "Tier 3 Intermediate", c: t3 },
+    { k: "Tier 4", cls: "tier-t4", dot: "#94a3b8", lbl: "Tier 4 Bottom 75%", c: t4 }
+  ];
+  document.getElementById("tierRow").innerHTML =
+    `<span class="ctrl-label">Evidence Tier</span>` +
+    pills.map(p => `
+      <button class="pill ${p.cls} ${S.tier === p.k ? "active" : ""}" onclick="selectTier('${p.k}')">
+        ${p.dot ? `<span class="tdot" style="background:${p.dot}"></span>` : ""}
+        <span>${p.lbl}</span>
+        <span class="cnt">${p.c.toLocaleString()}</span>
+      </button>
+    `).join("") +
+    `<span class="mono" style="margin-left:auto;font-size:12px;color:var(--muted);" id="liveMatchLabel"></span>`;
+}
+
+function selectGene(g) { S.gene = g; S.drug = "ALL"; S.page = 0; renderGeneAndDrugRows(); renderExplorer(); }
+function selectDrug(d) { S.drug = d; S.page = 0; renderGeneAndDrugRows(); renderExplorer(); }
+function selectTier(t) { S.tier = (S.tier === t && t !== "ALL") ? "ALL" : t; S.page = 0; renderExplorer(); }
+function setCutoff(c) { S.cutoff = c; S.page = 0; syncQuickPills(); renderExplorer(); }
+function toggleFlag(k) { S[k] = !S[k]; S.page = 0; syncQuickPills(); renderExplorer(); }
+function setViewMode(m) {
+  S.viewMode = m;
+  document.getElementById("modeTableBtn").classList.toggle("active", m === "table");
+  document.getElementById("modeCardsBtn").classList.toggle("active", m === "cards");
+  renderExplorerBody();
+}
+function onSortSelect() {
+  S.sortBy = document.getElementById("sortSelect").value;
+  S.sortDir = (S.sortBy === "events" || S.sortBy === "pct") ? -1 : 1;
+  S.page = 0;
+  renderExplorer();
+}
+function setSortCol(col) {
+  if (S.sortBy === col) S.sortDir *= -1;
+  else { S.sortBy = col; S.sortDir = (col === "events" || col === "pct") ? -1 : 1; }
+  const sel = document.getElementById("sortSelect");
+  if ([...sel.options].some(o => o.value === col)) sel.value = col;
+  S.page = 0;
+  renderExplorer();
+}
+function syncQuickPills() {
+  document.getElementById("cutAll").classList.toggle("active", S.cutoff === "ALL");
+  document.getElementById("cutTop5").classList.toggle("active", S.cutoff === "TOP5");
+  document.getElementById("cutTop50").classList.toggle("active", S.cutoff === "TOP50");
+  document.getElementById("togClin").classList.toggle("active", S.onlyClin);
+  document.getElementById("togBlind").classList.toggle("active", S.onlyBlind);
+  document.getElementById("togSwitch").classList.toggle("active", S.onlySwitch);
+  const dirty = S.tier !== "ALL" || S.cutoff !== "ALL" || S.drug !== "ALL" || S.onlyClin || S.onlyBlind || S.onlySwitch || S.query.trim() !== "";
+  document.getElementById("resetBtn").style.display = dirty ? "inline-flex" : "none";
+}
+function resetFilters() {
+  S.drug = "ALL"; S.tier = "ALL"; S.cutoff = "ALL"; S.query = "";
+  S.onlyClin = false; S.onlyBlind = false; S.onlySwitch = false; S.page = 0;
+  document.getElementById("globalSearch").value = "";
+  document.getElementById("clearSearchBtn").classList.remove("visible");
+  document.getElementById("searchKbd").style.display = "block";
+  syncQuickPills();
+  renderGeneAndDrugRows();
+  renderExplorer();
+}
+function clearSearch() {
+  S.query = ""; S.page = 0;
+  document.getElementById("globalSearch").value = "";
+  document.getElementById("clearSearchBtn").classList.remove("visible");
+  document.getElementById("searchKbd").style.display = "block";
+  syncQuickPills();
+  renderExplorer();
+}
+function jumpVariant(gene, variant) {
+  switchView("explorer");
+  S.gene = gene; S.drug = "ALL"; S.tier = "ALL"; S.cutoff = "ALL";
+  S.onlyClin = false; S.onlyBlind = false; S.onlySwitch = false;
+  S.query = variant; S.page = 0;
+  document.getElementById("globalSearch").value = variant;
+  document.getElementById("clearSearchBtn").classList.add("visible");
+  document.getElementById("searchKbd").style.display = "none";
+  syncQuickPills();
+  renderGeneAndDrugRows();
+  renderExplorer();
+  const idx = ROWS.findIndex(r => r[C.Gene] === gene && String(r[C.Variant]).toUpperCase() === variant.toUpperCase());
+  if (idx >= 0) openDrawer(idx);
+}
+function batchExample() {
+  switchView("explorer");
+  S.gene = "AR"; S.drug = "ALL"; S.tier = "ALL"; S.cutoff = "ALL";
+  S.onlyClin = false; S.onlyBlind = false; S.onlySwitch = false;
+  S.query = "L702H, H875Y, W742C"; S.page = 0;
+  document.getElementById("globalSearch").value = S.query;
+  document.getElementById("clearSearchBtn").classList.add("visible");
+  document.getElementById("searchKbd").style.display = "none";
+  syncQuickPills();
+  renderGeneAndDrugRows();
+  renderExplorer();
+}
+
+// ==================== FILTERING & SORTING ENGINE ====================
+function matchesQuery(r, qRaw) {
+  const q = qRaw.trim().toLowerCase();
+  if (!q) return true;
+  const hay = `${r[C.Gene]} ${r[C.Variant]} ${r[C.HGVS_p]} ${r[C.Drug]} ${r[C.Host_BlindSpot_Flag]} ${r[C.Collateral_Sensitivity_Hint]} ${r[C.Clinical_Evidence]}`.toLowerCase();
+  // Support multi-variant comma/semicolon lists (e.g. "L702H, H875Y, W742C")
+  if (q.includes(",") || q.includes(";")) {
+    const clauses = q.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+    return clauses.some(cl => cl.split(/\s+/).every(tok => hay.includes(tok)));
+  }
+  return q.split(/\s+/).every(tok => hay.includes(tok));
+}
+
+function runFilterAndCount() {
+  // Base filter (gene + drug + search + cutoff + flags) for dynamic tier counts
+  let tot = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, bCnt = 0, swCnt = 0;
+  const out = [];
+  for (let i = 0; i < ROWS.length; i++) {
+    const r = ROWS[i];
+    if (S.gene !== "ALL" && r[C.Gene] !== S.gene) continue;
+    if (S.drug !== "ALL" && r[C.Drug] !== S.drug) continue;
+    if (!matchesQuery(r, S.query)) continue;
+    if (S.cutoff === "TOP5" && !(r[C.SCALAR_Percentile] != null && Number(r[C.SCALAR_Percentile]) >= 95.0)) continue;
+    if (S.cutoff === "TOP50" && !(r[C.SCALAR_Rank] != null && Number(r[C.SCALAR_Rank]) <= 50)) continue;
+
+    // Scoped blind-spot / switch counts before those two toggles
+    if (ROW_BLIND[i]) bCnt++;
+    if (ROW_SWITCH[i]) swCnt++;
+
+    if (S.onlyClin && !(Number(r[C.Clinical_Events]) > 0)) continue;
+    if (S.onlyBlind && !ROW_BLIND[i]) continue;
+    if (S.onlySwitch && !ROW_SWITCH[i]) continue;
+
+    tot++;
+    const tn = tierNum(r[C.Module4_Evidence_Tier]);
+    if (tn === 1) t1++; else if (tn === 2) t2++; else if (tn === 3) t3++; else t4++;
+
+    if (S.tier !== "ALL" && tn !== tierNum(S.tier)) continue;
+    out.push(i);
+  }
+
+  const d = S.sortDir;
+  out.sort((ia, ib) => {
+    const a = ROWS[ia], b = ROWS[ib];
+    if (S.sortBy === "clinical") {
+      const ta = tierNum(a[C.Module4_Evidence_Tier]), tb = tierNum(b[C.Module4_Evidence_Tier]);
+      if (ta !== tb) return ta - tb;
+      const ea = Number(a[C.Clinical_Events]) || 0, eb = Number(b[C.Clinical_Events]) || 0;
+      if (ta === 1 && ea !== eb) return eb - ea;
+      return (a[C.SCALAR_Rank] ?? 999999) - (b[C.SCALAR_Rank] ?? 999999);
+    }
+    if (S.sortBy === "rank") return d * ((a[C.SCALAR_Rank] ?? 999999) - (b[C.SCALAR_Rank] ?? 999999));
+    if (S.sortBy === "pct") return d * ((a[C.SCALAR_Percentile] ?? -1) - (b[C.SCALAR_Percentile] ?? -1));
+    if (S.sortBy === "events") return d * ((Number(a[C.Clinical_Events]) || 0) - (Number(b[C.Clinical_Events]) || 0));
+    if (S.sortBy === "variant") {
+      if (ROW_CODON[ia] !== ROW_CODON[ib]) return d * (ROW_CODON[ia] - ROW_CODON[ib]);
+      const vg = String(a[C.Gene]).localeCompare(String(b[C.Gene]));
+      if (vg !== 0) return vg;
+      return String(a[C.Variant]).localeCompare(String(b[C.Variant]));
+    }
+    return d * String(a[C.Gene]).localeCompare(String(b[C.Gene]));
+  });
+  S.filtered = out;
+  return [tot, t1, t2, t3, t4, bCnt, swCnt];
+}
+
+function renderContextNotices() {
+  const wrap = document.getElementById("contextNoticeWrap");
+  const q = S.query.trim().toLowerCase();
+  let html = "";
+  if (q.includes("t790m") && S.filtered.length === 0) {
+    html = `<div class="info-banner">
+      <span><strong>EGFR T790M</strong> is the gatekeeper co-mutant background profiled in SCALAR's paired PC-9 PEER-seq screens (not a tertiary osimertinib-escape entry). In Phase III AURA3, osimertinib clears T790M unless a tertiary escape mutation (C797S/G, L792H/F, G796S) emerges (15/15 co-retained).</span>
+      <button class="btn outline" onclick="switchView('switches')">View EGFR T790M Switch Summary →</button>
+    </div>`;
+  } else if (S.gene === "FGFR2" && S.drug === "ALL") {
+    html = `<div class="info-banner">
+      <span>Showing both <strong>Pemigatinib</strong> (1,876) and <strong>Futibatinib</strong> (1,876) maps for <em>FGFR2</em>. Select a single drug above to inspect drug-specific ranks and avoid overlapping drugs on the codon track.</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn outline" onclick="selectDrug('Pemigatinib')">Pemigatinib only</button>
+        <button class="btn outline" onclick="selectDrug('Futibatinib')">Futibatinib only</button>
+      </div>
+    </div>`;
+  } else if (S.gene === "ABL1") {
+    html = `<div class="info-banner">
+      <span><strong>ABL1–asciminib</strong> is a scope-boundary clinical catalogue (17 resistance alleles across ASC4FIRST 1L and ASC4OPT 3L+; unranked because 3L+ escape exits the myristoyl pocket). Track y-axis displays clinical event counts.</span>
+    </div>`;
+  }
+  wrap.innerHTML = html;
+  wrap.style.display = html ? "block" : "none";
+}
+
+function renderSequenceTrack() {
+  const sec = document.getElementById("trackSection");
+  if (S.gene === "ALL") { sec.style.display = "none"; return; }
+  sec.style.display = "block";
+
+  const unrankedMode = (S.gene === "ABL1");
+  const byCodon = new Map();
+  let minC = Infinity, maxC = -Infinity, maxEv = 1;
+  for (const idx of S.filtered) {
+    const c = ROW_CODON[idx];
+    if (c < 0) continue;
+    if (c < minC) minC = c;
+    if (c > maxC) maxC = c;
+    const r = ROWS[idx];
+    const hasPct = r[C.SCALAR_Percentile] != null;
+    const pct = hasPct ? Number(r[C.SCALAR_Percentile]) : null;
+    const ev = Number(r[C.Clinical_Events]) || 0;
+    if (ev > maxEv) maxEv = ev;
+    const prev = byCodon.get(c);
+    if (!prev) {
+      byCodon.set(c, { idx, c, pct, hasPct, ev, r, countAtCodon: 1 });
+    } else {
+      prev.countAtCodon++;
+      const prevRankVal = prev.pct ?? (prev.ev > 0 ? 100 : 0);
+      const curRankVal = pct ?? (ev > 0 ? 100 : 0);
+      if (ev > prev.ev || (ev === prev.ev && curRankVal > prevRankVal)) {
+        prev.idx = idx; prev.pct = pct; prev.hasPct = hasPct; prev.ev = ev; prev.r = r;
+      }
+    }
+  }
+
+  const drugTxt = S.drug !== "ALL" ? ` · ${S.drug}` : "";
+  document.getElementById("trackTitle").innerHTML =
+    `<em>${S.gene}</em>${drugTxt} — ${GENE_DOMAIN[S.gene]} · y-axis: ${unrankedMode ? "Clinical events" : "SCALAR percentile"}`;
+
+  const svg = document.getElementById("trackSvg");
+  if (!byCodon.size) {
+    svg.innerHTML = `<text x="580" y="84" text-anchor="middle" fill="#607382" font-size="13">No residue positions match the active filter.</text>`;
+    return;
+  }
+  if (maxC === minC) { minC -= 5; maxC += 5; }
+  const W = 1160, H = 162, padL = 42, padR = 22, padT = 22, padB = 28;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const sx = c => padL + ((c - minC) / (maxC - minC)) * pw;
+  const sy = v => unrankedMode
+    ? padT + ph - (Math.min(maxEv, v) / Math.max(1, maxEv)) * ph
+    : padT + ph - (Math.max(0, Math.min(100, v)) / 100) * ph;
+
+  let m = "";
+  if (!unrankedMode) {
+    m += `<rect x="${padL}" y="${sy(100)}" width="${pw}" height="${sy(95) - sy(100)}" fill="rgba(180,35,24,0.045)"/>`;
+    m += `<line x1="${padL}" y1="${sy(95)}" x2="${W - padR}" y2="${sy(95)}" stroke="#ecc2be" stroke-dasharray="4,3"/>`;
+    m += `<text x="${W - padR}" y="${sy(95) - 4}" text-anchor="end" fill="#b42318" font-size="10" font-family="var(--font-mono)">Top 5% (95th pct)</text>`;
+    m += `<line x1="${padL}" y1="${sy(50)}" x2="${W - padR}" y2="${sy(50)}" stroke="#edf1f4"/>`;
+    m += `<text x="${padL - 8}" y="${sy(100) + 3}" text-anchor="end" fill="#607382" font-size="10" font-family="var(--font-mono)">100</text>`;
+    m += `<text x="${padL - 8}" y="${sy(50) + 3}" text-anchor="end" fill="#607382" font-size="10" font-family="var(--font-mono)">50</text>`;
+    m += `<text x="${padL - 8}" y="${sy(0) + 3}" text-anchor="end" fill="#607382" font-size="10" font-family="var(--font-mono)">0</text>`;
+  } else {
+    m += `<text x="${padL - 8}" y="${sy(maxEv) + 3}" text-anchor="end" fill="#607382" font-size="10" font-family="var(--font-mono)">${maxEv}</text>`;
+    m += `<text x="${padL - 8}" y="${sy(0) + 3}" text-anchor="end" fill="#607382" font-size="10" font-family="var(--font-mono)">0</text>`;
+  }
+
+  // Publication-style 6px protein backbone rail
+  m += `<rect x="${padL}" y="${sy(0) - 2}" width="${pw}" height="5" rx="2.5" fill="#dce5eb"/>`;
+
+  const step = Math.max(10, Math.round((maxC - minC) / 8 / 10) * 10);
+  for (let c = Math.ceil(minC / step) * step; c <= maxC; c += step) {
+    const x = sx(c);
+    m += `<line x1="${x.toFixed(1)}" y1="${sy(0) + 3}" x2="${x.toFixed(1)}" y2="${sy(0) + 7}" stroke="#94a3b8"/>`;
+    m += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#607382" font-size="10" font-family="var(--font-mono)">${c}</text>`;
+  }
+
+  const items = Array.from(byCodon.values()).sort((a, b) => (a.ev - b.ev) || ((a.pct ?? 0) - (b.pct ?? 0)));
+  const labels = [];
+  for (const it of items) {
+    const x = sx(it.c);
+    const yVal = unrankedMode ? it.ev : (it.hasPct ? it.pct : 98);
+    const y = sy(yVal);
+    const tier = String(it.r[C.Module4_Evidence_Tier] || "");
+    const col = tierDotColor(tier);
+    const tn = tierNum(tier);
+    const rad = tn === 1 ? Math.min(6.2, 3.8 + Math.log2(1 + it.ev) * 0.7) : (tn === 2 ? 3.8 : 2.3);
+    if (tn <= 2) {
+      m += `<line x1="${x.toFixed(1)}" y1="${sy(0) - 2}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity="0.34" stroke-width="${tn === 1 ? 1.3 : 0.9}" ${!it.hasPct && !unrankedMode ? 'stroke-dasharray="2,2"' : ""}/>`;
+    }
+    if (!it.hasPct && !unrankedMode) {
+      // Open diamond for unranked endogenous host hotspot (e.g. AR T878A)
+      m += `<polygon points="${x.toFixed(1)},${(y-5.5).toFixed(1)} ${(x+5.5).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y+5.5).toFixed(1)} ${(x-5.5).toFixed(1)},${y.toFixed(1)}" fill="#fff" stroke="${col}" stroke-width="1.8" style="cursor:pointer;" onclick="openDrawer(${it.idx})" onmousemove="showTrackTip(event,${it.idx},${it.countAtCodon})" onmouseleave="hideTip()"/>`;
+    } else {
+      m += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="${tn <= 2 ? 0.92 : 0.52}" stroke="${tn === 1 ? "#fff" : "none"}" stroke-width="0.9" style="cursor:pointer;" onclick="openDrawer(${it.idx})" onmousemove="showTrackTip(event,${it.idx},${it.countAtCodon})" onmouseleave="hideTip()"/>`;
+    }
+    if (tn === 1 && it.ev >= 1) labels.push({ x, y, v: it.r[C.Variant], ev: it.ev, hasPct: it.hasPct });
+  }
+  labels.sort((a, b) => b.ev - a.ev);
+  const usedX = [];
+  for (const lb of labels.slice(0, 11)) {
+    if (usedX.some(ux => Math.abs(ux - lb.x) < 42)) continue;
+    usedX.push(lb.x);
+    m += `<text x="${lb.x.toFixed(1)}" y="${Math.max(12, lb.y - 8).toFixed(1)}" text-anchor="middle" fill="#101d26" font-size="10" font-weight="600" font-family="var(--font-mono)" style="pointer-events:none;">${lb.v}${!lb.hasPct && !unrankedMode ? "*" : ""}</text>`;
+  }
+  svg.innerHTML = m;
+}
+
+function renderExplorer() {
+  const counts = runFilterAndCount();
+  renderTierRow(counts);
+  syncQuickPills();
+  renderContextNotices();
+  renderSequenceTrack();
+  renderExplorerBody();
+}
+
+function renderExplorerBody() {
+  const total = S.filtered.length;
+  const start = S.page * S.pageSize;
+  const slice = S.filtered.slice(start, start + S.pageSize);
+  document.getElementById("liveMatchLabel").textContent =
+    `${total.toLocaleString()} entries${total ? ` · showing ${start + 1}–${Math.min(total, start + S.pageSize)}` : ""}`;
+
+  const out = document.getElementById("explorerOutput");
+  if (!total) {
+    out.innerHTML = `<div style="text-align:center;padding:38px 20px;color:var(--muted);">
+      <div style="margin-bottom:10px;">No variants match the active search or filter criteria.</div>
+      <button class="btn outline" onclick="resetFilters()">Reset all filters</button>
+    </div>`;
+    document.getElementById("pagerBar").innerHTML = "";
+    return;
+  }
+
+  const pinSet = new Set(S.pinned);
+  if (S.viewMode === "table") {
+    const sInd = col => S.sortBy === col ? (S.sortDir > 0 ? " ▲" : " ▼") : "";
+    const sCls = col => S.sortBy === col ? "sorted" : "";
+    out.innerHTML = `
+      <div class="table-scroll">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th class="chk-cell" title="Select variants to compare side-by-side">✓</th>
+              <th class="${sCls('gene')}" onclick="setSortCol('gene')">Target${sInd('gene')}</th>
+              <th class="${sCls('variant')}" onclick="setSortCol('variant')">Variant${sInd('variant')}</th>
+              <th>Drug</th>
+              <th class="num ${sCls('rank')}" onclick="setSortCol('rank')">Rank${sInd('rank')}</th>
+              <th class="num ${sCls('pct')}" onclick="setSortCol('pct')">Percentile${sInd('pct')}</th>
+              <th class="num ${sCls('events')}" onclick="setSortCol('events')">Events${sInd('events')}</th>
+              <th>Tier</th>
+              <th>Actionable Signals</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${slice.map(idx => {
+              const r = ROWS[idx];
+              const tier = String(r[C.Module4_Evidence_Tier] || "");
+              const isCore = CORE_GENES.has(r[C.Gene]);
+              const pct = r[C.SCALAR_Percentile];
+              const rk = r[C.SCALAR_Rank];
+              const ev = Number(r[C.Clinical_Events]) || 0;
+              const isPin = pinSet.has(idx);
+              const chips = [];
+              if (ROW_BLIND[idx]) chips.push(`<span class="tag warn" title="${String(r[C.Host_BlindSpot_Flag]).replace(/"/g,'&quot;')}">Blind-spot</span>`);
+              const swChip = shortActionChip(r);
+              if (swChip) chips.push(swChip);
+              if (!chips.length) chips.push(`<span style="color:var(--muted);font-size:11.8px;">Standard triage</span>`);
+              return `<tr class="${isPin ? "pinned" : ""}" onclick="openDrawer(${idx})">
+                <td class="chk-cell" onclick="event.stopPropagation()"><input type="checkbox" ${isPin ? "checked" : ""} onchange="togglePin(${idx})" aria-label="Select ${r[C.Gene]} ${r[C.Variant]}" /></td>
+                <td><span class="gene-cell ${isCore ? "" : "bound"}">${r[C.Gene]}</span></td>
+                <td><span class="var-name">${r[C.Variant]}</span><span class="hgvs-sub">${r[C.HGVS_p] || ""}</span></td>
+                <td style="color:var(--ink-2);white-space:nowrap;">${r[C.Drug]}</td>
+                <td class="num">${rk != null ? "#" + Math.round(rk) : "—"}</td>
+                <td class="num">${pct != null ? `<div class="bar-inline"><div class="bar-track"><div class="bar-fill ${pct >= 95 ? "high" : ""}" style="width:${pct}%"></div></div><span style="width:42px;text-align:right;font-size:11.5px;">${Number(pct).toFixed(1)}%</span></div>` : `<span style="color:var(--muted);">Unranked</span>`}</td>
+                <td class="num" style="font-weight:${ev > 0 ? 600 : 400};color:${ev > 0 ? "var(--crimson)" : "var(--muted)"};">${ev}</td>
+                <td><span class="tag ${tierTagClass(tier)}">${tierShort(tier)}</span></td>
+                <td style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${chips.join("")}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    out.innerHTML = `<div class="cards-grid">
+      ${slice.map(idx => {
+        const r = ROWS[idx];
+        const tier = String(r[C.Module4_Evidence_Tier] || "");
+        const isCore = CORE_GENES.has(r[C.Gene]);
+        const pct = r[C.SCALAR_Percentile];
+        const rk = r[C.SCALAR_Rank];
+        const isPin = pinSet.has(idx);
+        return `<div class="vcard ${isPin ? "pinned" : ""}" onclick="openDrawer(${idx})">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <input type="checkbox" ${isPin ? "checked" : ""} onclick="event.stopPropagation()" onchange="togglePin(${idx})" style="accent-color:var(--brand);" />
+              <span class="gene-cell ${isCore ? "" : "bound"}">${r[C.Gene]}</span>
+              <span class="var-name">${r[C.Variant]}</span>
+            </div>
+            <span class="tag ${tierTagClass(tier)}">${tierShort(tier)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${r[C.Drug]} · ${r[C.HGVS_p] || ""}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;" class="mono">
+            <span>Rank ${rk != null ? "#" + Math.round(rk) : "Unranked"}</span>
+            <span>Events: <strong style="color:${Number(r[C.Clinical_Events]) > 0 ? "var(--crimson)" : "var(--muted)"}">${r[C.Clinical_Events]}</strong></span>
+          </div>
+          ${pct != null ? `<div class="bar-track" style="width:100%;margin-bottom:9px;"><div class="bar-fill ${pct >= 95 ? "high" : ""}" style="width:${pct}%"></div></div>` : ""}
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${ROW_BLIND[idx] ? `<span class="tag warn">Blind-spot</span>` : ""}
+            ${shortActionChip(r)}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+
+  const maxP = Math.max(0, Math.ceil(total / S.pageSize) - 1);
+  document.getElementById("pagerBar").innerHTML = `
+    <span class="mono" style="font-size:12px;color:var(--muted);">Page ${S.page + 1} of ${maxP + 1} (${total.toLocaleString()} matching)</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn outline" ${S.page === 0 ? "disabled style='opacity:0.45;pointer-events:none;'" : ""} onclick="S.page--;renderExplorerBody();">Previous</button>
+      <button class="btn outline" ${S.page >= maxP ? "disabled style='opacity:0.45;pointer-events:none;'" : ""} onclick="S.page++;renderExplorerBody();">Next</button>
+    </div>
+  `;
+}
+
+// ==================== MULTI-VARIANT PIN / COMPARE TRAY ====================
+function togglePin(idx) {
+  const pos = S.pinned.indexOf(idx);
+  if (pos >= 0) S.pinned.splice(pos, 1);
+  else {
+    if (S.pinned.length >= 6) { showToast("Compare tray supports up to 6 variants"); return; }
+    S.pinned.push(idx);
+  }
+  renderCompareTray();
+  renderExplorerBody();
+}
+function clearPins() { S.pinned = []; renderCompareTray(); renderExplorerBody(); }
+function renderCompareTray() {
+  const tray = document.getElementById("compareTray");
+  document.getElementById("pinCount").textContent = S.pinned.length;
+  tray.classList.toggle("open", S.pinned.length > 0);
+  document.getElementById("pinChips").innerHTML = S.pinned.map(idx => {
+    const r = ROWS[idx];
+    return `<span class="pin-chip">${r[C.Gene]} ${r[C.Variant]}${r[C.Gene] === "FGFR2" ? ` (${r[C.Drug].slice(0,3)})` : ""} <button onclick="togglePin(${idx})" title="Remove">×</button></span>`;
+  }).join("");
+}
+
+function openCompareModal() {
+  if (!S.pinned.length) return;
+  const rows = S.pinned.map(idx => ROWS[idx]);
+  document.getElementById("compareModalBody").innerHTML = `
+    <div class="table-scroll" style="border:1px solid var(--line);border-radius:8px;">
+      <table class="clean-table">
+        <thead>
+          <tr>
+            <th>Variant</th>
+            <th>Drug</th>
+            <th>Tier</th>
+            <th class="num">Rank / Pct</th>
+            <th class="num">Events</th>
+            <th>Context / Scope Flag</th>
+            <th>Candidate Switch Hint</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `<tr>
+            <td><span class="gene-cell ${CORE_GENES.has(r[C.Gene]) ? "" : "bound"}">${r[C.Gene]}</span> <span class="var-name">${r[C.Variant]}</span></td>
+            <td>${r[C.Drug]}</td>
+            <td><span class="tag ${tierTagClass(r[C.Module4_Evidence_Tier])}">${tierShort(r[C.Module4_Evidence_Tier])}</span></td>
+            <td class="num">${r[C.SCALAR_Rank] != null ? `#${Math.round(r[C.SCALAR_Rank])} (${Number(r[C.SCALAR_Percentile]).toFixed(1)}%)` : "Unranked"}</td>
+            <td class="num" style="font-weight:600;">${r[C.Clinical_Events]}</td>
+            <td style="font-size:12px;max-width:240px;">${r[C.Host_BlindSpot_Flag]}</td>
+            <td style="font-size:12px;max-width:260px;">${r[C.Collateral_Sensitivity_Hint]}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:11.5px;color:var(--muted);margin:12px 0 0;">Disclaimer: Research decision-support summary only; functional scores alone do not justify discontinuing an active therapy.</p>
+  `;
+  document.getElementById("backdrop").classList.add("open");
+  document.getElementById("compareModal").classList.add("open");
+}
+
+function copyMtbSummary() {
+  if (!S.pinned.length) return;
+  const lines = ["SCALAR Atlas — Multi-Variant Triage Summary:"];
+  S.pinned.forEach(idx => {
+    const r = ROWS[idx];
+    const rk = r[C.SCALAR_Rank] != null ? `#${Math.round(r[C.SCALAR_Rank])} (${Number(r[C.SCALAR_Percentile]).toFixed(1)}th pct)` : "Unranked";
+    lines.push(`- ${r[C.Gene]} ${r[C.Variant]} (${r[C.HGVS_p]}) | ${r[C.Drug]} | ${tierShort(r[C.Module4_Evidence_Tier])} | ${rk} | Events: ${r[C.Clinical_Events]} | Context: ${r[C.Host_BlindSpot_Flag]} | Switch: ${r[C.Collateral_Sensitivity_Hint]}`);
+  });
+  lines.push("Note: Functional scores are for research/triage support only and do not justify discontinuing active therapy alone.");
+  navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(`Copied summary for ${S.pinned.length} selected variants`));
+}
+
+// ==================== COMPLETE 17-COLUMN EXPORT (NO 5,000 CAP) ====================
+function exportIndices(indices, fmt, filename) {
+  const sep = fmt === "tsv" ? "\t" : ",";
+  // Restore complete 17-column schema (adding Transcript after Gene)
+  const cols = [window.SCALAR_COLS[0], "Transcript", ...window.SCALAR_COLS.slice(1)];
+  const esc = v => {
+    const s = String(v ?? "");
+    return fmt === "tsv" ? s.replace(/[\t\r\n]+/g, " ") : `"${s.replace(/"/g, '""')}"`;
+  };
+  const lines = [cols.join(sep)];
+  for (const idx of indices) {
+    const r = ROWS[idx];
+    const tr = TRANSCRIPT_MAP[r[C.Gene]] || "";
+    const fullRow = [r[0], tr, ...r.slice(1)];
+    lines.push(fullRow.map(esc).join(sep));
+  }
+  const blob = new Blob([lines.join("\n")], { type: fmt === "tsv" ? "text/tab-separated-values;charset=utf-8;" : "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Exported ${indices.length.toLocaleString()} rows (${fmt.toUpperCase()}, 17 columns)`);
+}
+function exportFiltered(fmt) {
+  exportIndices(S.filtered, fmt, `scalar_atlas_${S.gene.toLowerCase()}_filtered.${fmt}`);
+}
+function exportShortlistTSV() {
+  if (!S.pinned.length) return;
+  exportIndices(S.pinned, "tsv", "scalar_atlas_selected_shortlist.tsv");
+}
+
+// ==================== CLINICAL DETAIL DRAWER ====================
+let activeDrawerIdx = -1;
+function openDrawer(idx) {
+  activeDrawerIdx = idx;
+  const r = ROWS[idx];
+  const g = r[C.Gene];
+  const isCore = CORE_GENES.has(g);
+  const tier = String(r[C.Module4_Evidence_Tier] || "");
+  const pct = r[C.SCALAR_Percentile];
+  const rk = r[C.SCALAR_Rank];
+  const sc = r[C.SCALAR_Score];
+  const bf = String(r[C.Host_BlindSpot_Flag] || "None detected");
+  const sw = String(r[C.Collateral_Sensitivity_Hint] || "");
+  const isPin = S.pinned.includes(idx);
+
+  // Accurate SNR99 label (fix ABL1 Fail case)
+  const qcStr = String(r[C.Module1_Assay_QC] || "");
+  const snrTxt = r[C.SNR99] != null
+    ? `SNR₉₉ = ${r[C.SNR99]}`
+    : (/fail/i.test(qcStr) ? "N/A (editor / domain scope)" : "Positive-control QC");
+
+  // Accurate semantic box styling (no misleading green on cross-resistance or yellow on "None detected")
+  const bfCls = ROW_BLIND[idx]
+    ? (/fail|high risk|endogenous|masked|attenuated/i.test(bf) ? "alert" : "warn")
+    : "";
+  const swCls = isCrossResistantHint(sw) ? "alert" : (hasSwitchHint(r) ? "good" : "");
+
+  // Sibling drug pill for FGFR2 / multi-drug variants
+  const sibs = (SIBLING_MAP.get(`${g}|${r[C.Variant]}`) || []).filter(si => si !== idx);
+  const sibHtml = sibs.length ? `
+    <div class="note-box" style="background:var(--brand-tint);border-color:var(--brand-border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div>
+        <strong>Other Assayed Inhibitor for <em>${g}</em> ${r[C.Variant]}</strong>
+        ${sibs.map(si => {
+          const sr = ROWS[si];
+          return `${sr[C.Drug]}: Rank ${sr[C.SCALAR_Rank] != null ? "#" + Math.round(sr[C.SCALAR_Rank]) : "Unranked"} (${sr[C.SCALAR_Percentile] != null ? Number(sr[C.SCALAR_Percentile]).toFixed(1) + "th pct" : "N/A"})`;
+        }).join(" · ")}
+      </div>
+      <button class="btn outline" onclick="openDrawer(${sibs[0]})">Inspect →</button>
+    </div>
+  ` : "";
+
+  // Inline multi-drug sensitivity mini-chart if variant is in FGFR2 or MET matrices
+  let miniChartHtml = "";
+  const matRows = g === "FGFR2"
+    ? window.SCALAR_FGFR2_MAT.filter(x => x.aa_change === r[C.Variant]).map(x => ({ d: x.drug_label, v: x.log2_score }))
+    : (g === "MET" ? window.SCALAR_MET_MAT.filter(x => x.aa_change === r[C.Variant]).map(x => ({ d: x.drug_label, v: x.syn_centered })) : []);
+  if (matRows.length) {
+    matRows.sort((a, b) => a.v - b.v);
+    const pctW = v => Math.min(100, Math.max(4, ((v + 2.5) / 9.0) * 100));
+    const thrPos = ((0.5 + 2.5) / 9.0) * 100;
+    miniChartHtml = `
+      <div style="margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-2);">Cross-Inhibitor Profile (≤ 0.50 = candidate sensitivity)</strong>
+          <button class="btn outline" style="padding:3px 8px;font-size:11.5px;" onclick="closeOverlays();switchView('switches');">Full Matrix →</button>
+        </div>
+        ${matRows.map(m => `
+          <div style="display:grid;grid-template-columns:105px 1fr 48px;gap:8px;align-items:center;margin:4px 0;font-size:11.8px;">
+            <span style="color:var(--ink-2);">${m.d}</span>
+            <div style="position:relative;height:7px;background:#e4ecef;border-radius:3px;">
+              <div style="position:absolute;left:${thrPos.toFixed(1)}%;top:-2px;bottom:-2px;border-left:1.5px dashed var(--teal);"></div>
+              <div style="height:100%;width:${pctW(m.v).toFixed(1)}%;background:${m.v <= 0.5 ? "var(--teal)" : "var(--crimson)"};border-radius:3px;"></div>
+            </div>
+            <span class="mono" style="text-align:right;font-weight:600;color:${m.v <= 0.5 ? "var(--teal)" : "var(--crimson)"};">${m.v >= 0 ? "+" : ""}${m.v.toFixed(2)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  const guard = tier.startsWith("Tier 2")
+    ? "High-priority surveillance candidate (e.g., 10–14% unseen top-50 precision in AR). Do not discontinue an active therapy solely on an unconfirmed score."
+    : tier.startsWith("Tier 4")
+    ? "Low-priority / unenriched in assayed context (bottom 75% contains 12.0% of clinical events; 98.2% unobserved versus 97.1% base rate across core maps)."
+    : "Interpret alongside disease burden, allelic phasing (cis vs trans) and active inhibitor class.";
+
+  document.getElementById("drawerHead").innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="gene-cell ${isCore ? "" : "bound"}" style="font-size:18px;">${g}</span>
+      <span class="var-name" style="font-size:19px;">${r[C.Variant]}</span>
+      <span class="tag ${tierTagClass(tier)}">${tierShort(tier)}</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${r[C.HGVS_p] || ""} · ${TRANSCRIPT_MAP[g] || ""} · <strong>${r[C.Drug]}</strong></div>
+  `;
+
+  document.getElementById("drawerBody").innerHTML = `
+    <div style="padding:14px 16px;background:var(--brand-tint);border:1px solid var(--brand-border);border-radius:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+        <span style="font-size:11.5px;font-weight:600;color:var(--brand-dark);text-transform:uppercase;letter-spacing:0.04em;">SCALAR Calibrated Standing</span>
+        <span class="mono" style="font-size:15px;font-weight:600;color:var(--ink);">${rk != null ? `Rank #${Math.round(rk)}` : "Unranked"} ${pct != null ? `(${Number(pct).toFixed(1)}th pct)` : ""}</span>
+      </div>
+      ${pct != null ? `<div class="bar-track" style="width:100%;height:7px;background:#d6e9ee;"><div class="bar-fill ${pct >= 95 ? "high" : ""}" style="width:${pct}%"></div></div>` : ""}
+      <div class="mono" style="font-size:12px;color:var(--ink-2);margin-top:7px;">${sc != null ? `Score: ${Number(sc).toFixed(3)} · ` : ""}Observed clinical events: ${r[C.Clinical_Events]}</div>
+    </div>
+
+    ${sibHtml}
+
+    <div class="dl-grid">
+      <div class="dl-item"><div class="k">Assay Qualification</div><div class="v">${qcStr}<div class="mono" style="font-size:11.5px;color:var(--brand);margin-top:2px;">${snrTxt}</div></div></div>
+      <div class="dl-item"><div class="k">Evidence Tier</div><div class="v">${tier}</div></div>
+      <div class="dl-item" style="grid-column:1/-1;"><div class="k">Observed Clinical Evidence</div><div class="v">${r[C.Clinical_Evidence]}</div></div>
+      <div class="dl-item" style="grid-column:1/-1;"><div class="k">Calibration Basis</div><div class="v" style="font-weight:500;">${plainRegime(r[C.Module2_Regime])}</div></div>
+    </div>
+
+    <div class="note-box ${bfCls}">
+      <strong>Genetic Context / Scope Flag</strong>
+      ${bf}
+    </div>
+
+    <div class="note-box ${swCls}">
+      <strong>Sequential-Therapy / Candidate Switch Hint</strong>
+      ${sw}
+    </div>
+
+    ${miniChartHtml}
+
+    <div class="note-box">
+      <strong>Clinical Interpretation Boundary</strong>
+      ${guard}
+    </div>
+
+    <details style="margin-top:12px;font-size:12px;color:var(--muted);">
+      <summary style="cursor:pointer;">Technical atlas metadata</summary>
+      <div class="mono" style="margin-top:6px;padding:8px 10px;background:var(--subtle);border-radius:6px;line-height:1.6;">
+        System_Role: ${r[C.System_Role]}<br/>
+        Module2_Regime: ${r[C.Module2_Regime]}<br/>
+        Transcript: ${TRANSCRIPT_MAP[g] || "N/A"}
+      </div>
+    </details>
+
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" onclick="copySingleSummary()">Copy Clinical Summary</button>
+      <button class="btn outline" onclick="togglePin(${idx});openDrawer(${idx});">${isPin ? "✓ Pinned to Compare" : "+ Pin to Compare"}</button>
+    </div>
+  `;
+  document.getElementById("compareModal").classList.remove("open");
+  document.getElementById("backdrop").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+
+function closeOverlays() {
+  document.getElementById("backdrop").classList.remove("open");
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("compareModal").classList.remove("open");
+}
+
+function copySingleSummary() {
+  if (activeDrawerIdx < 0) return;
+  const r = ROWS[activeDrawerIdx];
+  const txt = `SCALAR Atlas | ${r[C.Gene]} ${r[C.Variant]} (${r[C.HGVS_p]}) — ${r[C.Drug]} | ${r[C.Module4_Evidence_Tier]} | Rank: ${r[C.SCALAR_Rank] != null ? "#" + Math.round(r[C.SCALAR_Rank]) : "Unranked"} (${r[C.SCALAR_Percentile] != null ? Number(r[C.SCALAR_Percentile]).toFixed(1) + "th pct" : "N/A"}) | Clinical: ${r[C.Clinical_Evidence]} | Context: ${r[C.Host_BlindSpot_Flag]} | Switch: ${r[C.Collateral_Sensitivity_Hint]}`;
+  navigator.clipboard.writeText(txt).then(() => showToast("Clinical variant summary copied"));
+}
+
+// ==================== EXACT EMPIRICAL ENRICHMENT CURVE ====================
+function renderOverviewWidgets() {
+  const core = [];
+  let totEvt = 0;
+  for (let i = 0; i < ROWS.length; i++) {
+    const r = ROWS[i];
+    if (String(r[C.System_Role]).startsWith("Core") && r[C.SCALAR_Percentile] != null) {
+      const ev = Number(r[C.Clinical_Events]) || 0;
+      core.push([Number(r[C.SCALAR_Percentile]), ev]);
+      totEvt += ev;
+    }
+  }
+  core.sort((a, b) => b[0] - a[0]);
+  const n = core.length;
+
+  // Compute exact published percentile-cutoff points (SCALAR_Percentile >= 95.0 and >= 75.0)
+  let evt95 = 0, n95 = 0, evt75 = 0, n75 = 0;
+  for (const [p, ev] of core) {
+    if (p >= 95.0) { evt95 += ev; n95++; }
+    if (p >= 75.0) { evt75 += ev; n75++; }
+  }
+  const x5 = (n95 / n) * 100, y5 = (evt95 / totEvt) * 100;
+  const x25 = (n75 / n) * 100, y25 = (evt75 / totEvt) * 100;
+
+  // Build exact monotonic curve across true quantiles + exact 100% endpoint
+  const pts = [[0, 0]];
+  const fracs = [0.005, 0.01, 0.02, 0.03, 0.04, n95 / n, 0.08, 0.10, 0.15, 0.20, n75 / n, 0.35, 0.50, 0.65, 0.80, 0.90, 1.0];
+  let cum = 0, k = 0;
+  for (const f of fracs) {
+    const targetK = Math.min(n, Math.max(1, Math.round(f * n)));
+    while (k < targetK) { cum += core[k][1]; k++; }
+    pts.push([(k / n) * 100, (cum / totEvt) * 100]);
+  }
+
+  const W = 540, H = 224, padL = 44, padR = 16, padT = 14, padB = 34;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const sx = x => padL + (x / 100) * pw;
+  const sy = y => padT + ph - (y / 100) * ph;
+  const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
+
+  let g = "";
+  for (const v of [0, 25, 50, 75, 100]) {
+    g += `<line x1="${padL}" y1="${sy(v)}" x2="${W - padR}" y2="${sy(v)}" stroke="#edf1f4"/>`;
+    g += `<text x="${padL - 7}" y="${sy(v) + 3.5}" text-anchor="end" fill="#607382" font-size="10" font-family="var(--font-mono)">${v}%</text>`;
+    g += `<text x="${sx(v)}" y="${H - 13}" text-anchor="middle" fill="#607382" font-size="10" font-family="var(--font-mono)">${v}%</text>`;
+  }
+  document.getElementById("enrichmentWrap").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+      ${g}
+      <rect x="${sx(0)}" y="${padT}" width="${sx(x5) - sx(0)}" height="${ph}" fill="#fef3f2"/>
+      <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(100)}" y2="${sy(100)}" stroke="#cbd5dc" stroke-dasharray="4,4"/>
+      <path d="${pathD}" fill="none" stroke="#0e5a6d" stroke-width="2.2"/>
+      <circle cx="${sx(x5).toFixed(1)}" cy="${sy(y5).toFixed(1)}" r="4.5" fill="#b42318" stroke="#fff" stroke-width="1.5"/>
+      <text x="${(sx(x5) + 8).toFixed(1)}" y="${(sy(y5) + 4).toFixed(1)}" fill="#b42318" font-size="10.5" font-weight="600" font-family="var(--font-mono)">Top 5% → ${y5.toFixed(1)}% (${(y5 / 5).toFixed(1)}×)</text>
+      <circle cx="${sx(x25).toFixed(1)}" cy="${sy(y25).toFixed(1)}" r="4" fill="#0f766e" stroke="#fff" stroke-width="1.5"/>
+      <text x="${(sx(x25) + 8).toFixed(1)}" y="${(sy(y25) + 4).toFixed(1)}" fill="#0f766e" font-size="10" font-family="var(--font-mono)">Top 25% → ${y25.toFixed(1)}% (Bottom 75% = ${(100 - y25).toFixed(1)}%)</text>
+      <text x="${sx(50)}" y="${H - 1}" text-anchor="middle" fill="#607382" font-size="10.5">SCALAR Score Percentile Cutoff (Top %)</text>
+    </svg>
+  `;
+
+  document.getElementById("sysSummaryBody").innerHTML = GENE_ORDER.map(gn => `
+    <tr onclick="selectGene('${gn}');window.scrollTo({top:220,behavior:'smooth'})">
+      <td><span class="gene-cell ${CORE_GENES.has(gn) ? "" : "bound"}">${gn}</span></td>
+      <td style="color:var(--ink-2);">${GENE_ARCH[gn]}</td>
+      <td class="num">${GENE_COUNT[gn].toLocaleString()}</td>
+      <td class="num" style="color:var(--muted);">${GENE_T1[gn]} / ${GENE_T2[gn]}</td>
+    </tr>
+  `).join("");
+}
+
+// ==================== VIEW 2: DRUG-SWITCH MAPS & SIMULATOR ====================
+const FGFR2_DRUGS = ["Pemigatinib", "Infigratinib", "Erdafitinib", "Futibatinib", "Lirafugratinib", "Tinengotinib"];
+const FGFR2_GROUPS = [
+  { label: "Reversible ATP", span: 3 },
+  { label: "Covalent", span: 1 },
+  { label: "FGFR2-sel.", span: 1 },
+  { label: "Multi-TKI", span: 1 }
+];
+const MET_DRUGS = ["Crizotinib", "Capmatinib", "Tepotinib", "Savolitinib", "Glumetinib", "NVP-BVU972", "AMG-458", "Cabozantinib", "Merestinib", "Glesatinib"];
+const MET_GROUPS = [
+  { label: "Type Ia", span: 1 },
+  { label: "Type Ib", span: 5 },
+  { label: "Type I½", span: 1 },
+  { label: "Type II", span: 3 }
+];
+// Explicit clinical reciprocity grouping for MET (fixes alphabetical scramble!)
+const MET_ALLELE_GROUPS = [
+  { group: "Type I escape → Type II sensitive", alleles: ["Y1230C", "Y1230S", "Y1230H"] },
+  { group: "Type II escape → Type I sensitive", alleles: ["L1195F", "F1200L", "F1200I"] },
+  { group: "Broad cross-class escape",          alleles: ["D1228N", "D1228A", "G1163R", "L1195V"] }
+];
+const FGFR2_ALLELE_GROUPS = [
+  { group: "Gatekeeper", alleles: ["V564F", "V564L"] },
+  { group: "Molecular brake & activation loop", alleles: ["N549H", "N549K", "E565A", "K641R", "K659M"] },
+  { group: "FIGHT-302 pemigatinib-emergent", alleles: ["A567V", "A567T", "D650Y"] },
+  { group: "Lirafugratinib-selected", alleles: ["L617F", "M537I"] }
+];
+
+let simGene = "FGFR2", simEscOnly = true;
+const hmSpot = { fgfr: false, met: false };
+const polySel = { fgfr: new Set(), met: new Set() };
+
+function setSimGene(g) {
+  simGene = g;
+  document.getElementById("simBtnFgfr").classList.toggle("active", g === "FGFR2");
+  document.getElementById("simBtnMet").classList.toggle("active", g === "MET");
+  const drugs = g === "FGFR2" ? FGFR2_DRUGS : MET_DRUGS;
+  const f = document.getElementById("simFrom"), t = document.getElementById("simTo");
+  f.innerHTML = drugs.map(d => `<option value="${d}">${d}</option>`).join("");
+  t.innerHTML = drugs.map(d => `<option value="${d}">${d}</option>`).join("");
+
+  const presets = g === "FGFR2"
+    ? [["Pemigatinib", "Tinengotinib"], ["Pemigatinib", "Lirafugratinib"], ["Pemigatinib", "Futibatinib"], ["Lirafugratinib", "Futibatinib"]]
+    : [["Crizotinib", "Cabozantinib"], ["Capmatinib", "Merestinib"], ["Cabozantinib", "Capmatinib"], ["Glesatinib", "Tepotinib"]];
+  document.getElementById("simPresets").innerHTML = `<span class="ctrl-label">Quick Switch</span>` +
+    presets.map(([a, b]) => `<button class="pill" onclick="applySimPreset('${a}','${b}')">${a} → ${b}</button>`).join("");
+  f.value = presets[0][0]; t.value = presets[0][1];
+  renderSim();
+}
+function applySimPreset(a, b) {
+  document.getElementById("simFrom").value = a;
+  document.getElementById("simTo").value = b;
+  renderSim();
+}
+function swapSim() {
+  const f = document.getElementById("simFrom"), t = document.getElementById("simTo");
+  const tmp = f.value; f.value = t.value; t.value = tmp;
+  renderSim();
+}
+function toggleSimEscOnly() {
+  simEscOnly = !simEscOnly;
+  document.getElementById("simEscOnlyBtn").classList.toggle("active", simEscOnly);
+  renderSim();
+}
+
+function renderSim() {
+  const rows = simGene === "FGFR2" ? window.SCALAR_FGFR2_MAT : window.SCALAR_MET_MAT;
+  const valKey = simGene === "FGFR2" ? "log2_score" : "syn_centered";
+  const d1 = document.getElementById("simFrom").value;
+  const d2 = document.getElementById("simTo").value;
+  document.getElementById("simHFrom").textContent = d1;
+  document.getElementById("simHTo").textContent = d2;
+
+  const byA = {};
+  rows.forEach(r => {
+    if (!byA[r.aa_change]) byA[r.aa_change] = { cls: r.allele_class };
+    byA[r.aa_change][r.drug_label] = r[valKey];
+  });
+  let list = Object.entries(byA)
+    .map(([aa, o]) => ({ aa, cls: o.cls, v1: o[d1], v2: o[d2], delta: o[d2] - o[d1] }))
+    .filter(x => x.v1 != null && x.v2 != null);
+
+  const escList = list.filter(x => x.v1 > 0.50);
+  const rescued = escList.filter(x => x.v2 <= 0.50).length;
+  const crossRes = escList.filter(x => x.v2 > 0.50).length;
+  const deltas = escList.map(x => x.delta).sort((a, b) => a - b);
+  const medDelta = deltas.length ? deltas[Math.floor(deltas.length / 2)] : 0;
+
+  document.getElementById("simVerdict").innerHTML = `
+    <div class="verdict-box"><div class="k">Rescued to ≤ 0.50 (of escaping)</div><div class="v" style="color:var(--teal);">${rescued} / ${escList.length}</div></div>
+    <div class="verdict-box"><div class="k">Cross-Resistant (&gt; 0.50)</div><div class="v" style="color:var(--crimson);">${crossRes} / ${escList.length}</div></div>
+    <div class="verdict-box"><div class="k">Median Δ Escape Score</div><div class="v" style="color:${medDelta < 0 ? "var(--teal)" : "var(--crimson)"};">${medDelta >= 0 ? "+" : ""}${medDelta.toFixed(2)}</div></div>
+  `;
+
+  if (simEscOnly && escList.length) list = escList;
+  list.sort((a, b) => a.v2 - b.v2);
+
+  const barPct = v => Math.min(100, Math.max(3, ((v + 2.5) / 9.0) * 100));
+  const thrPct = ((0.5 + 2.5) / 9.0) * 100;
+
+  document.getElementById("simBody").innerHTML = list.map(x => {
+    // Explicit 4-quadrant classification (fixes previous bug!)
+    let status = "";
+    if (x.v1 > 0.50 && x.v2 <= 0.50) status = `<span class="tag ok">Candidate sensitivity (≤ 0.50)</span>`;
+    else if (x.v1 > 0.50 && x.v2 > 0.50) status = `<span class="tag t1">Cross-resistant</span>`;
+    else if (x.v1 <= 0.50 && x.v2 > 0.50) status = `<span class="tag warn">Resistant on candidate (avoid)</span>`;
+    else status = `<span class="tag t4">Sensitive to both</span>`;
+
+    const dCol = x.delta < -0.5 ? "var(--teal)" : (x.delta > 0.5 ? "var(--crimson)" : "var(--muted)");
+    return `<tr onclick="openVariantByName('${simGene}','${x.aa}')">
+      <td class="mono" style="font-weight:600;color:var(--brand-dark);">${x.aa}</td>
+      <td style="color:var(--muted);font-size:12px;">${x.cls}</td>
+      <td class="num" style="color:${x.v1 > 0.5 ? "var(--crimson)" : "var(--teal)"};font-weight:600;">${x.v1 >= 0 ? "+" : ""}${x.v1.toFixed(2)}</td>
+      <td class="num" style="color:${x.v2 <= 0.5 ? "var(--teal)" : "var(--crimson)"};font-weight:600;">${x.v2 >= 0 ? "+" : ""}${x.v2.toFixed(2)}</td>
+      <td class="num" style="color:${dCol};font-weight:600;">${x.delta >= 0 ? "+" : ""}${x.delta.toFixed(2)}</td>
+      <td>
+        <div class="dual-bar-box">
+          <div class="dual-bar-line" style="left:${thrPct.toFixed(1)}%;"></div>
+          <div class="dbar-track"><div class="dbar-fill" style="width:${barPct(x.v1).toFixed(1)}%;background:${x.v1 > 0.5 ? "#c24136" : "#0f766e"};opacity:0.75;"></div></div>
+          <div class="dbar-track"><div class="dbar-fill" style="width:${barPct(x.v2).toFixed(1)}%;background:${x.v2 <= 0.5 ? "#0f766e" : "#b42318"};"></div></div>
+        </div>
+      </td>
+      <td>${status}</td>
+    </tr>`;
+  }).join("");
+}
+
+function openVariantByName(gene, variant) {
+  const idx = ROWS.findIndex(r => r[C.Gene] === gene && String(r[C.Variant]).toUpperCase() === variant.toUpperCase());
+  if (idx >= 0) openDrawer(idx);
+}
+
+function lightHmColor(v, maxAbs) {
+  if (v == null || isNaN(v)) return { bg: "#f1f5f7", fg: "#607382" };
+  if (v <= 0.50) {
+    const u = Math.min(1, Math.max(0.14, (0.50 - v) / (maxAbs * 0.65)));
+    return { bg: `rgba(15, 118, 110, ${(0.14 + u * 0.44).toFixed(2)})`, fg: u > 0.65 ? "#043d31" : "#101d26" };
+  }
+  const u = Math.min(1, Math.max(0.12, (v - 0.50) / (maxAbs - 0.50)));
+  return { bg: `rgba(180, 35, 24, ${(0.12 + u * 0.58).toFixed(2)})`, fg: u > 0.58 ? "#ffffff" : "#101d26" };
+}
+
+function toggleHmSpot(key) {
+  hmSpot[key] = !hmSpot[key];
+  document.getElementById(key === "fgfr" ? "spotFgfrBtn" : "spotMetBtn").classList.toggle("active", hmSpot[key]);
+  renderHeatmaps();
+}
+function togglePolyAllele(key, aa) {
+  if (polySel[key].has(aa)) polySel[key].delete(aa);
+  else polySel[key].add(aa);
+  renderHeatmaps();
+}
+
+function buildGroupedHeatmap(elId, noteId, gene, rows, drugs, groups, alleleGroups, valKey, maxAbs, key) {
+  const byA = {};
+  rows.forEach(r => {
+    if (!byA[r.aa_change]) byA[r.aa_change] = { cls: r.allele_class, cnt: r.cnt_combined, vals: {}, dcls: {} };
+    byA[r.aa_change].vals[r.drug_label] = r[valKey];
+    byA[r.aa_change].dcls[r.drug_label] = r.drug_class || "";
+  });
+
+  // Compute polyclonal coverage if user checked >=1 allele
+  const selAlleles = Array.from(polySel[key]);
+  const coveredDrugs = new Set();
+  if (selAlleles.length) {
+    drugs.forEach(d => {
+      if (selAlleles.every(aa => byA[aa] && byA[aa].vals[d] != null && byA[aa].vals[d] <= 0.50)) coveredDrugs.add(d);
+    });
+  }
+  const noteEl = document.getElementById(noteId);
+  if (selAlleles.length) {
+    noteEl.style.display = "block";
+    noteEl.innerHTML = `<div class="info-banner" style="margin-bottom:0;">
+      <span>Polyclonal check (<strong>${selAlleles.join(" + ")}</strong>): ${coveredDrugs.size ? `inhibitors keeping <em>all</em> selected clones ≤ 0.50: <strong style="color:var(--teal);">${Array.from(coveredDrugs).join(", ")}</strong>` : `<strong style="color:var(--crimson);">No single listed inhibitor</strong> keeps all selected clones ≤ 0.50.`}</span>
+      <button class="btn outline" onclick="polySel['${key}'].clear();renderHeatmaps();">Clear selection</button>
+    </div>`;
+  } else {
+    noteEl.style.display = "none";
+  }
+
+  const showCnt = (gene === "FGFR2");
+  const leadCols = showCnt ? 4 : 3;
+  let html = `<table class="hm-table"><thead>
+    <tr><th colspan="${leadCols}"></th>${groups.map(g => `<th class="super" colspan="${g.span}">${g.label}</th>`).join("")}</tr>
+    <tr><th style="width:26px;" title="Check alleles for polyclonal coverage">✓</th><th class="left">Resistance Class</th><th class="left">Allele</th>${showCnt ? `<th>n</th>` : ""}${drugs.map(d => `<th class="${coveredDrugs.has(d) ? "hm-col-ok" : ""}" style="cursor:pointer;" title="Load ${d} in comparator" onclick="loadDrugIntoSim('${gene}','${d}')">${d}</th>`).join("")}</tr>
+  </thead><tbody>`;
+
+  alleleGroups.forEach((grp, gi) => {
+    if (gi > 0) html += `<tr class="hm-group-gap"><td colspan="${leadCols + drugs.length}"></td></tr>`;
+    grp.alleles.forEach(aa => {
+      const o = byA[aa];
+      if (!o) return;
+      const checked = polySel[key].has(aa);
+      html += `<tr>
+        <td style="text-align:center;"><input type="checkbox" ${checked ? "checked" : ""} onchange="togglePolyAllele('${key}','${aa}')" style="accent-color:var(--brand);cursor:pointer;" /></td>
+        <td class="left" style="color:var(--muted);font-size:11.2px;white-space:nowrap;">${grp.group}</td>
+        <td class="left mono" style="font-weight:600;color:var(--brand-dark);cursor:pointer;" onclick="openVariantByName('${gene}','${aa}')">${aa}</td>
+        ${showCnt ? `<td class="mono" style="text-align:center;color:var(--muted);font-size:11px;">${o.cnt ?? "—"}</td>` : ""}
+      `;
+      drugs.forEach(d => {
+        const v = o.vals[d];
+        const { bg, fg } = lightHmColor(v, maxAbs);
+        const isVuln = v != null && !isNaN(v) && v <= 0.50;
+        const dim = (hmSpot[key] && !isVuln) || (selAlleles.length > 0 && !checked);
+        const cls = `hm-cell ${dim ? "dimmed" : ""} ${isVuln && (hmSpot[key] || coveredDrugs.has(d)) ? "vuln" : ""}`;
+        const txt = (v != null && !isNaN(v)) ? (v >= 0 ? `+${v.toFixed(2)}` : v.toFixed(2)) : "—";
+        const enc = encodeURIComponent(JSON.stringify({ aa, cls: grp.group, d, dcls: o.dcls[d], v, isVuln }));
+        html += `<td class="${cls}" style="background:${bg};color:${fg};" onclick="openVariantByName('${gene}','${aa}')" onmousemove="showHmTip(event,'${enc}')" onmouseleave="hideTip()">${txt}</td>`;
+      });
+      html += `</tr>`;
+    });
+  });
+  html += `</tbody></table>`;
+  document.getElementById(elId).innerHTML = html;
+}
+
+function loadDrugIntoSim(gene, drug) {
+  setSimGene(gene);
+  document.getElementById("simTo").value = drug;
+  renderSim();
+  window.scrollTo({ top: 90, behavior: "smooth" });
+}
+
+function renderHeatmaps() {
+  buildGroupedHeatmap("fgfrHm", "fgfrPolyNote", "FGFR2", window.SCALAR_FGFR2_MAT, FGFR2_DRUGS, FGFR2_GROUPS, FGFR2_ALLELE_GROUPS, "log2_score", 5.5, "fgfr");
+  buildGroupedHeatmap("metHm", "metPolyNote", "MET", window.SCALAR_MET_MAT, MET_DRUGS, MET_GROUPS, MET_ALLELE_GROUPS, "syn_centered", 5.0, "met");
+}
+
+function exportMatrixCSV(key) {
+  const rows = key === "fgfr" ? window.SCALAR_FGFR2_MAT : window.SCALAR_MET_MAT;
+  const drugs = key === "fgfr" ? FGFR2_DRUGS : MET_DRUGS;
+  const valKey = key === "fgfr" ? "log2_score" : "syn_centered";
+  const byA = {};
+  rows.forEach(r => {
+    if (!byA[r.aa_change]) byA[r.aa_change] = { cls: r.allele_class, vals: {} };
+    byA[r.aa_change].vals[r.drug_label] = r[valKey];
+  });
+  const lines = [["Allele", "Class", ...drugs].join(",")];
+  Object.entries(byA).forEach(([aa, o]) => {
+    lines.push([aa, `"${o.cls}"`, ...drugs.map(d => o.vals[d] != null ? o.vals[d].toFixed(3) : "")].join(","));
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `scalar_${key}_switch_matrix.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Exported ${key.toUpperCase()} cross-inhibitor matrix`);
+}
+
+// ==================== VIEW 3: SCREEN DIAGNOSTICS (EXACT NUMPY MATH) ====================
+function parseDelimitedLine(line, sep) {
+  if (sep === "\t") return line.split("\t").map(s => s.trim().replace(/^"|"$/g, ""));
+  const out = []; let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQ = !inQ; continue; }
+    if (ch === sep && !inQ) { out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+function quantileLinear(sortedArr, q) {
+  const n = sortedArr.length;
+  if (!n) return NaN;
+  if (n === 1) return sortedArr[0];
+  const pos = q * (n - 1);
+  const lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sortedArr[lo] + (pos - lo) * (sortedArr[hi] - sortedArr[lo]);
+}
+function medianExact(sortedArr) { return quantileLinear(sortedArr, 0.5); }
+function sampleSD(arr) {
+  if (arr.length < 2) return NaN;
+  const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+  const ss = arr.reduce((a, b) => a + (b - mean) ** 2, 0);
+  return Math.sqrt(ss / (arr.length - 1));
+}
+function pearsonSafe(x, y) {
+  const n = x.length;
+  if (n < 3) return NaN;
+  const mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++) { num += (x[i] - mx) * (y[i] - my); dx += (x[i] - mx) ** 2; dy += (y[i] - my) ** 2; }
+  return (dx > 0 && dy > 0) ? num / Math.sqrt(dx * dy) : NaN;
+}
+
+let uploadedParsed = null;
+let lastDiagReport = null;
+
+function loadUploadFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const rawLines = ev.target.result.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (rawLines.length < 2) { showToast("File needs a header row and data rows"); return; }
+    const sep = rawLines[0].includes("\t") ? "\t" : ",";
+    const hdr = parseDelimitedLine(rawLines[0], sep);
+    const rows = rawLines.slice(1).map(l => parseDelimitedLine(l, sep));
+    uploadedParsed = { name: file.name, hdr, rows };
+
+    // Careful non-colliding auto-detection (no /osi/ matching position!)
+    const isNumCol = idx => {
+      let ok = 0, tot = 0;
+      for (let i = 0; i < Math.min(rows.length, 40); i++) {
+        const v = rows[i][idx];
+        if (v !== "" && v != null) { tot++; if (!isNaN(parseFloat(v))) ok++; }
+      }
+      return tot > 0 && (ok / tot) >= 0.7;
+    };
+    const numCols = hdr.map((h, i) => ({ h, i })).filter(x => isNumCol(x.i) && !/^(pos|position|codon|aa_pos|chr|start|end|id|rank)$/i.test(x.h));
+    let dIdx = numCols.find(x => /(drug|enz|osimertinib|futibatinib|pemigatinib|imatinib|crizotinib|alectinib|lorlatinib|escape|lfc_drug|score)/i.test(x.h))?.i ?? (numCols[0]?.i ?? -1);
+    let fIdx = numCols.find(x => x.i !== dIdx && /(func|untr|dmso|vehicle|baseline|fitness|act)/i.test(x.h))?.i ?? -1;
+    let cIdx = hdr.findIndex(h => /(consequence|variant_type|mut_type|type|class|hgvs_pro|hgvs_p)/i.test(h));
+
+    const fillSel = (elId, allowNone, selected) => {
+      const el = document.getElementById(elId);
+      let opts = allowNone ? `<option value="-1">— None —</option>` : "";
+      hdr.forEach((h, i) => { opts += `<option value="${i}" ${i === selected ? "selected" : ""}>${h}</option>`; });
+      el.innerHTML = opts;
+    };
+    fillSel("mapDrug", false, dIdx);
+    fillSel("mapFunc", true, fIdx);
+    fillSel("mapCons", true, cIdx);
+    document.getElementById("mapperFileName").textContent = `Loaded: ${file.name} (${rows.length.toLocaleString()} rows)`;
+    document.getElementById("mapperBox").classList.add("open");
+    computeUploadedDiagnostics();
+  };
+  reader.readAsText(file);
+}
+
+function classifyConsequence(val) {
+  const s = String(val || "").trim().toLowerCase();
+  if (!s) return "missense";
+  if (s.includes("syn") || s === "silent" || s === "p.=" || s.endsWith("=")) return "synonymous";
+  if (s.includes("nonsense") || s.includes("stop") || s.includes("ter") || s.includes("*") || s.includes("frame") || s === "wt" || s === "wildtype") return "excluded";
+  return "missense";
+}
+
+function computeUploadedDiagnostics() {
+  if (!uploadedParsed) return;
+  const dIdx = parseInt(document.getElementById("mapDrug").value, 10);
+  const fIdx = parseInt(document.getElementById("mapFunc").value, 10);
+  const cIdx = parseInt(document.getElementById("mapCons").value, 10);
+  const plat = document.getElementById("mapPlat").value;
+
+  const miss = [], syn = [], fx = [], dx = [];
+  let nExcl = 0;
+  for (const p of uploadedParsed.rows) {
+    const dv = parseFloat(p[dIdx]);
+    if (isNaN(dv)) { nExcl++; continue; }
+    const cls = cIdx >= 0 ? classifyConsequence(p[cIdx]) : "missense";
+    if (cls === "excluded") { nExcl++; continue; }
+    if (cls === "synonymous") syn.push(dv);
+    else {
+      miss.push(dv);
+      if (fIdx >= 0 && fIdx !== dIdx) {
+        const fv = parseFloat(p[fIdx]);
+        if (!isNaN(fv)) { fx.push(fv); dx.push(dv); }
+      }
+    }
+  }
+  miss.sort((a, b) => a - b);
+  syn.sort((a, b) => a - b);
+  const q99 = quantileLinear(miss, 0.99);
+  const medS = syn.length >= 10 ? medianExact(syn) : NaN;
+  const sdS = syn.length >= 10 ? sampleSD(syn) : NaN;
+  const snr = (!isNaN(sdS) && sdS > 0) ? (q99 - medS) / sdS : NaN;
+  const rMap = fx.length >= 10 ? pearsonSafe(fx, dx) : NaN;
+  const vif = !isNaN(rMap) ? 1 / Math.max(1e-4, 1 - rMap * rMap) : 1.0;
+
+  let status = "caution", gate1 = "Caution (No synonymous controls)";
+  if (!isNaN(snr)) {
+    if (plat === "pe") {
+      if (snr >= 5.0) { status = "pass"; gate1 = "Pass (Prime editing / PEER-seq SNR₉₉ ≥ 5.0)"; }
+      else { status = "fail"; gate1 = "FAIL (Endogenous editing SNR₉₉ < 5.0)"; }
+    } else {
+      if (snr >= 2.0) { status = "caution"; gate1 = "Caution (cDNA DMS baseline SNR₉₉ ≥ 2.0)"; }
+      else { status = "fail"; gate1 = "FAIL (Low dynamic range SNR₉₉ < 2.0)"; }
+    }
+  }
+
+  let shortRegime = "Drug-only / verify baseline";
+  let regime = "No untreated baseline column mapped; verify baseline-function confounding before ranking.";
+  if (plat === "twocell") {
+    shortRegime = "Two-cell joint calibration";
+    regime = "Two-cell assay architecture: combine drug escape jointly with independent autonomous activation phenotype.";
+  } else if (!isNaN(rMap)) {
+    if (rMap <= -0.30) {
+      shortRegime = "Orthogonalize (r ≤ −0.30)";
+      regime = `Inverse-confounded same-line depletion map (r_map = ${rMap.toFixed(3)}): linearly orthogonalize drug escape on untreated function.`;
+    } else if (rMap > 0.30) {
+      shortRegime = "Coupled prior (w_func = 0)";
+      regime = `Positively coupled same-line screen (r_map = +${rMap.toFixed(3)}): retain drug-only prior (w_func = 0) before clinical calibration.`;
+    } else {
+      shortRegime = "Joint two-axis model";
+      regime = `Weak untreated-drug correlation (r_map = ${rMap.toFixed(3)}): combine drug escape and untreated function jointly.`;
+    }
+  }
+
+  document.querySelectorAll("#preAr,#preAlk,#preMet").forEach(b => b.classList.remove("active"));
+  renderDiagnosticsReport({
+    name: `${uploadedParsed.name} (${miss.length.toLocaleString()} missense · ${syn.length.toLocaleString()} synonymous · ${nExcl} excluded)`,
+    status, gate1,
+    snr99: isNaN(snr) ? "N/A" : Number(snr.toFixed(2)),
+    medSyn: isNaN(medS) ? "N/A" : Number(medS.toFixed(3)),
+    sdSyn: isNaN(sdS) ? "N/A" : Number(sdS.toFixed(3)),
+    q99: isNaN(q99) ? "N/A" : Number(q99.toFixed(3)),
+    rMap: isNaN(rMap) ? "N/A" : Number(rMap.toFixed(3)),
+    vif: Number(vif.toFixed(2)),
+    shortRegime, regime,
+    mappedCols: `drug: ${uploadedParsed.hdr[dIdx]} · baseline: ${fIdx >= 0 ? uploadedParsed.hdr[fIdx] : "none"} · consequence: ${cIdx >= 0 ? uploadedParsed.hdr[cIdx] : "assumed missense"}`,
+    action: status === "fail"
+      ? "Do not extrapolate clinically. Verify oncogene addiction or repeat in a pathway-addicted background."
+      : "Proceed with SCALAR calibration and check for single-background compression or epistasis by pairing a complementary biological context via CompMax."
+  });
+}
+
+function renderDiagnosticsReport(rep) {
+  lastDiagReport = rep;
+  const tagCls = rep.status === "fail" ? "t1" : (rep.status === "pass" ? "ok" : "warn");
+  const boxCls = rep.status === "fail" ? "alert" : (rep.status === "pass" ? "good" : "warn");
+  const snrCol = rep.status === "fail" ? "var(--crimson)" : (rep.status === "pass" ? "var(--teal)" : "var(--ochre)");
+
+  const snrNum = typeof rep.snr99 === "number" ? rep.snr99 : null;
+  const snrX = snrNum != null ? 16 + Math.min(1, Math.max(0, snrNum / 16)) * 248 : null;
+  const rNum = typeof rep.rMap === "number" ? rep.rMap : null;
+  const rX = rNum != null ? 16 + ((Math.max(-1, Math.min(1, rNum)) + 1) / 2) * 248 : null;
+
+  document.getElementById("diagResult").innerHTML = `
+    <div style="border:1px solid var(--line);border-radius:9px;padding:18px 20px;background:var(--white);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:600;">${rep.name}</h3>
+          ${rep.mappedCols ? `<div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">Parsed columns — ${rep.mappedCols}</div>` : ""}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="tag ${tagCls}">${rep.gate1}</span>
+          <button class="btn outline" onclick="downloadDiagJSON()">Download JSON</button>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-box">
+          <div class="k">Stage 1 · Synonymous SNR<sub>99</sub></div>
+          <div class="big" style="color:${snrCol};">${rep.snr99}</div>
+          <svg viewBox="0 0 280 34" style="width:100%;height:34px;display:block;margin:4px 0;">
+            <rect x="16" y="10" width="31" height="7" rx="3" fill="#f5c6c2"/>
+            <rect x="47" y="10" width="47" height="7" fill="#f2d58a"/>
+            <rect x="94" y="10" width="170" height="7" rx="3" fill="#b6e3d7"/>
+            <line x1="47" y1="6" x2="47" y2="20" stroke="#9a5b04" stroke-width="1"/>
+            <line x1="94" y1="6" x2="94" y2="20" stroke="#0f766e" stroke-width="1"/>
+            ${snrX != null ? `<circle cx="${snrX.toFixed(1)}" cy="13.5" r="5" fill="${snrCol}" stroke="#fff" stroke-width="1.5"/>` : ""}
+            <text x="16" y="30" fill="#607382" font-size="9" font-family="var(--font-mono)">0</text>
+            <text x="47" y="30" text-anchor="middle" fill="#9a5b04" font-size="9" font-family="var(--font-mono)">2</text>
+            <text x="94" y="30" text-anchor="middle" fill="#0f766e" font-size="9" font-family="var(--font-mono)">5 (PE)</text>
+            <text x="264" y="30" text-anchor="end" fill="#607382" font-size="9" font-family="var(--font-mono)">16+</text>
+          </svg>
+          <div class="desc">med<sub>syn</sub> = ${rep.medSyn} · SD<sub>syn</sub> = ${rep.sdSyn} · Q<sub>99</sub> = ${rep.q99}</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="k">Stage 2 · Untreated vs Drug r<sub>map</sub></div>
+          <div class="big">${rep.rMap}</div>
+          <svg viewBox="0 0 280 34" style="width:100%;height:34px;display:block;margin:4px 0;">
+            <rect x="16" y="10" width="87" height="7" rx="3" fill="#f5c6c2"/>
+            <rect x="103" y="10" width="74" height="7" fill="#d7e8ee"/>
+            <rect x="177" y="10" width="87" height="7" rx="3" fill="#b6e3d7"/>
+            ${rX != null ? `<circle cx="${rX.toFixed(1)}" cy="13.5" r="5" fill="#0e5a6d" stroke="#fff" stroke-width="1.5"/>` : ""}
+            <text x="16" y="30" fill="#b42318" font-size="8.5" font-family="var(--font-mono)">−1 (Orth.)</text>
+            <text x="140" y="30" text-anchor="middle" fill="#607382" font-size="8.5" font-family="var(--font-mono)">0</text>
+            <text x="264" y="30" text-anchor="end" fill="#0f766e" font-size="8.5" font-family="var(--font-mono)">+1 (Coupled)</text>
+          </svg>
+          <div class="desc">Variance inflation factor (VIF) = ${rep.vif}</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="k">Stage 3 · Calibration Regime</div>
+          <div class="big" style="font-size:14.5px;line-height:1.35;margin-top:8px;">${rep.shortRegime}</div>
+          <div class="desc" style="margin-top:8px;">Architecture-matched SCALAR routing rule</div>
+        </div>
+      </div>
+
+      <div class="note-box ${boxCls}">
+        <strong>Diagnostic Verdict &amp; Experimental Guidance</strong>
+        ${rep.regime}<br/>
+        <span style="display:inline-block;margin-top:4px;color:var(--ink-2);">${rep.action}</span>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary style="font-size:12px;color:var(--muted);cursor:pointer;">Show raw JSON diagnostic payload</summary>
+        <pre class="json-pre" style="margin-top:8px;">${JSON.stringify(rep, null, 2)}</pre>
+      </details>
+    </div>
+  `;
+}
+
+function runPreset(kind) {
+  document.getElementById("mapperBox").classList.remove("open");
+  document.getElementById("preAr").classList.toggle("active", kind === "ar");
+  document.getElementById("preAlk").classList.toggle("active", kind === "alk");
+  document.getElementById("preMet").classList.toggle("active", kind === "met");
+
+  if (kind === "ar") {
+    renderDiagnosticsReport({
+      name: "AR LNCaP Prime Editing — Enzalutamide (1,940 missense / 570 synonymous)",
+      status: "pass", gate1: "Pass (PE SNR₉₉ ≥ 5.0)",
+      snr99: 16.14, medSyn: "+0.091", sdSyn: 0.475, q99: 7.766,
+      rMap: -0.875, vif: 4.27, shortRegime: "Orthogonalize (r ≤ −0.30)",
+      regime: "Inverse-confounded same-line depletion map (r_map = −0.875): linearly orthogonalize drug escape on untreated function (post-orthogonalization SNR₉₉ = 11.61).",
+      action: "Separates viable escape alleles from non-functional dropout artifacts (211/225 raw resistance calls are strictly Non-functional). Flag endogenous LNCaP T878A steroid masking and pair with a wild-type AR background."
+    });
+  } else if (kind === "alk") {
+    // Verified Alectinib 6 uM H2228 stats (consistent with AUROC 0.967->0.522 & G1202R #324/381)
+    renderDiagnosticsReport({
+      name: "ALK H2228 Prime Editing — Alectinib (bypassed host; 424 missense / 33 synonymous)",
+      status: "fail", gate1: "FAIL (Bypassed host · SNR₉₉ < 5.0)",
+      snr99: 3.50, medSyn: "-0.032", sdSyn: 0.113, q99: 0.364,
+      rMap: -0.181, vif: 1.03, shortRegime: "Halted at Stage 1 QC",
+      regime: "Insufficient synonymous-normalized dynamic range for endogenous prime editing (2.1× below addicted H3122 alectinib SNR₉₉ = 7.32).",
+      action: "Do not extrapolate clinically: post-alectinib AUROC collapses from 0.967 (H3122) to 0.522 (H2228) and canonical solvent-front G1202R drops to rank #324/381. Repeat in an oncogene-addicted line."
+    });
+  } else {
+    renderDiagnosticsReport({
+      name: "MET Ba/F3 ΔEx14 cDNA DMS — Crizotinib (4,676 missense / 272 synonymous)",
+      status: "caution", gate1: "Caution (cDNA Ba/F3 baseline)",
+      snr99: 3.09, medSyn: "-0.347", sdSyn: 0.862, q99: 2.313,
+      rMap: 0.78, vif: 2.55, shortRegime: "Coupled prior (w_func = 0)",
+      regime: "Positively coupled same-line Ba/F3 screen (r_map = +0.78): retain drug-only prior (w_func = 0) before clinical calibration.",
+      action: "Basal ΔEx14 hyperactivity compresses all 19/19 clinical crizotinib alleles 2.33-fold. Pair with wild-type +Ex14 via synonymous-median CompMax to lift top-50 recall from 1/7 to 5/7."
+    });
+  }
+}
+
+function downloadDiagJSON() {
+  if (!lastDiagReport) return;
+  const blob = new Blob([JSON.stringify(lastDiagReport, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "scalar_screen_diagnostics.json"; a.click();
+  URL.revokeObjectURL(url);
+  showToast("Diagnostic JSON downloaded");
+}
+
+function downloadSampleCSV() {
+  const rows = ["variant,consequence,untreated_function,drug_escape"];
+  for (let i = 1; i <= 30; i++) rows.push(`S${i}S,synonymous,${(Math.sin(i)*0.25).toFixed(3)},${(Math.cos(i)*0.30).toFixed(3)}`);
+  for (let i = 1; i <= 80; i++) {
+    const f = -2.2 + (i / 80) * 3.0;
+    const d = (i > 74) ? (3.5 + (i - 74) * 0.45) : (-0.75 * f + Math.sin(i) * 0.35);
+    rows.push(`A${100+i}V,missense,${f.toFixed(3)},${d.toFixed(3)}`);
+  }
+  rows.push("Q200*,nonsense,-3.400,2.900");
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "scalar_sample_mave_screen.csv"; a.click();
+  URL.revokeObjectURL(url);
+  showToast("Sample MAVE CSV downloaded");
+}
+
+const us = document.getElementById("uploadStrip");
+us.addEventListener("dragover", e => { e.preventDefault(); us.classList.add("drag"); });
+us.addEventListener("dragleave", () => us.classList.remove("drag"));
+us.addEventListener("drop", e => { e.preventDefault(); us.classList.remove("drag"); loadUploadFile(e.dataTransfer.files[0]); });
+document.getElementById("csvFile").addEventListener("change", e => loadUploadFile(e.target.files[0]));
+
+// ==================== TOOLTIP & TOAST ====================
+const tip = document.getElementById("tooltip");
+function posTip(e) {
+  tip.style.left = Math.min(window.innerWidth - 290, e.clientX + 12) + "px";
+  tip.style.top = Math.min(window.innerHeight - 105, e.clientY + 12) + "px";
+}
+function showTrackTip(e, idx, nAtCodon) {
+  const r = ROWS[idx];
+  tip.innerHTML = `<strong>${r[C.Gene]} ${r[C.Variant]}</strong> (${r[C.Drug]})<br/>Rank: ${r[C.SCALAR_Rank] != null ? "#" + Math.round(r[C.SCALAR_Rank]) : "Unranked"} · Events: ${r[C.Clinical_Events]} · ${tierShort(r[C.Module4_Evidence_Tier])}${nAtCodon > 1 ? `<br/><span style="color:#cbd5e1;font-size:11px;">Showing top-priority entry of ${nAtCodon} at codon ${ROW_CODON[idx]}</span>` : ""}`;
+  posTip(e); tip.classList.add("show");
+}
+function showHmTip(e, enc) {
+  const o = JSON.parse(decodeURIComponent(enc));
+  const v = (o.v != null && !isNaN(o.v)) ? (o.v >= 0 ? `+${o.v.toFixed(2)}` : o.v.toFixed(2)) : "N/A";
+  tip.innerHTML = `<strong>${o.aa}</strong> vs <strong>${o.d}</strong><br/>${o.cls}${o.dcls ? " · " + o.dcls : ""}<br/>Score: ${v} (${o.isVuln ? "Candidate sensitivity ≤ 0.50" : "Resistant > 0.50"})`;
+  posTip(e); tip.classList.add("show");
+}
+function hideTip() { tip.classList.remove("show"); }
+
+let toastT = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+// ==================== GLOBAL SEARCH (AUTO-SCOPE ACROSS ALL 8 TARGETS!) ====================
+document.getElementById("globalSearch").addEventListener("input", e => {
+  const val = e.target.value;
+  S.query = val;
+  S.page = 0;
+  document.getElementById("clearSearchBtn").classList.toggle("visible", !!val);
+  document.getElementById("searchKbd").style.display = val ? "none" : "block";
+  if (val.trim()) {
+    // Auto-switch away from single-gene lock so searching FGFR2 / osimertinib / L792H always works!
+    const firstTok = val.trim().split(/[\s,;]+/)[0].toUpperCase();
+    const matchedGene = GENE_ORDER.find(g => g.toUpperCase() === firstTok);
+    if (matchedGene && S.gene !== matchedGene) {
+      S.gene = matchedGene;
+      S.drug = "ALL";
+      renderGeneAndDrugRows();
+    } else if (!matchedGene && S.gene !== "ALL" && !val.includes(",") && !val.includes(";")) {
+      // Check if current gene has any match; if 0, seamlessly broaden to All 8!
+      const hasInCur = ROWS.some(r => r[C.Gene] === S.gene && matchesQuery(r, val));
+      if (!hasInCur) {
+        S.gene = "ALL";
+        S.drug = "ALL";
+        renderGeneAndDrugRows();
+      }
+    }
+  }
+  switchView("explorer");
+  renderExplorer();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault();
+    switchView("explorer");
+    document.getElementById("globalSearch").focus();
+  } else if (e.key === "Escape") {
+    closeOverlays();
+  }
+});
+
+// ==================== BOOTSTRAP ====================
+renderGeneAndDrugRows();
+renderExplorer();
+renderOverviewWidgets();
+renderHeatmaps();
+setSimGene("FGFR2");
+runPreset("ar");
+</script>
+</body>
+</html>
