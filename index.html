@@ -402,6 +402,8 @@
   .pill:hover { border-color: var(--brand-border); background: var(--brand-tint); color: var(--brand-dark); }
   .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
   .pill.active .cnt { color: rgba(255,255,255,0.82); }
+  #groupRow .pill.active .cnt { color: inherit; }
+  .pill:disabled { opacity: 0.5; cursor: not-allowed; }
   .pill .cnt { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 
   /* Semantic Tier Pills (subtle dot + tint when active) */
@@ -929,7 +931,7 @@
 
       <div class="meta-strip">
         <div class="meta-cell">
-          <div class="mlbl">Scored Atlas Pairs</div>
+          <div class="mlbl">Atlas Pairs</div>
           <div class="mval">16,820</div>
           <div class="msub">13,754 core · 3,066 boundary</div>
         </div>
@@ -968,7 +970,7 @@
       <!-- Row 1 + Row 2 Flush Control Header -->
       <div class="card-section">
         <div class="ctrl-row" id="geneRow"></div>
-        <div class="ctrl-row" id="drugRow" style="display:none;"></div>
+        <div class="ctrl-row" id="groupRow" style="display:none;"></div>
         <div class="ctrl-row" id="tierRow"></div>
         <div class="ctrl-row">
           <span class="ctrl-label">Quick Filter</span>
@@ -1380,24 +1382,37 @@ function shortActionChip(r) {
   return "";
 }
 
+// AR drug labels describe the clinical context. The screen used enzalutamide.
+const AR_SCORED = "Functionally scored";
+const AR_HOST = "Endogenous host variant";
+function explorerGroup(r) {
+  if (r[C.Gene] !== "AR") return r[C.Drug];
+  if (r[C.SCALAR_Score] != null) return AR_SCORED;
+  return r[C.Variant] === "T878A" ? AR_HOST : "Unscored";
+}
+
+function groupHeading(onlyAR, hasAR) {
+  return onlyAR ? "Score status" : hasAR ? "Drug / AR status" : "Drug";
+}
+
 // Pre-index codons, sibling drug rows, and per-gene stats
 const ROW_CODON = new Int32Array(ROWS.length);
 const ROW_BLIND = new Uint8Array(ROWS.length);
 const ROW_SWITCH = new Uint8Array(ROWS.length);
-const GENE_COUNT = {}, GENE_T1 = {}, GENE_T2 = {}, GENE_DRUGS = {};
+const GENE_COUNT = {}, GENE_T1 = {}, GENE_T2 = {}, GENE_GROUPS = {};
 const SIBLING_MAP = new Map(); // "Gene|Variant" -> [idx, ...]
 
-for (const g of GENE_ORDER) { GENE_COUNT[g] = 0; GENE_T1[g] = 0; GENE_T2[g] = 0; GENE_DRUGS[g] = new Map(); }
+for (const g of GENE_ORDER) { GENE_COUNT[g] = 0; GENE_T1[g] = 0; GENE_T2[g] = 0; GENE_GROUPS[g] = new Map(); }
 for (let i = 0; i < ROWS.length; i++) {
   const r = ROWS[i];
   const g = r[C.Gene];
-  const d = r[C.Drug];
+  const group = explorerGroup(r);
   const m = String(r[C.Variant] || "").match(/(\d+)/);
   ROW_CODON[i] = m ? parseInt(m[1], 10) : -1;
   ROW_BLIND[i] = isBlindFlagged(r) ? 1 : 0;
   ROW_SWITCH[i] = hasSwitchHint(r) ? 1 : 0;
   GENE_COUNT[g] = (GENE_COUNT[g] || 0) + 1;
-  GENE_DRUGS[g].set(d, (GENE_DRUGS[g].get(d) || 0) + 1);
+  GENE_GROUPS[g].set(group, (GENE_GROUPS[g].get(group) || 0) + 1);
   const tn = tierNum(r[C.Module4_Evidence_Tier]);
   if (tn === 1) GENE_T1[g]++; else if (tn === 2) GENE_T2[g]++;
   const key = `${g}|${r[C.Variant]}`;
@@ -1409,7 +1424,7 @@ for (let i = 0; i < ROWS.length; i++) {
 const S = {
   view: "explorer",
   gene: "AR",
-  drug: "ALL",
+  group: "ALL",
   tier: "ALL",
   cutoff: "ALL",
   query: "",
@@ -1460,7 +1475,7 @@ const GENE_PLACEHOLDERS = {
 };
 
 // ==================== SELECTION CONTROLS ====================
-function renderGeneAndDrugRows() {
+function renderGeneAndGroupRows() {
   const heroSel = document.getElementById("heroGeneSelect");
   if (heroSel) heroSel.value = S.gene;
   const gs = document.getElementById("globalSearch");
@@ -1474,18 +1489,31 @@ function renderGeneAndDrugRows() {
   GENE_ORDER.slice(5).forEach(g => { html += mk(g, g, GENE_COUNT[g]); });
   document.getElementById("geneRow").innerHTML = html;
 
-  const dRow = document.getElementById("drugRow");
-  if (S.gene !== "ALL" && GENE_DRUGS[S.gene].size > 1) {
-    dRow.style.display = "flex";
-    const entries = Array.from(GENE_DRUGS[S.gene].entries());
-    let dh = `<span class="ctrl-label">Assayed Drug (${S.gene})</span>`;
-    dh += `<button class="pill soft ${S.drug === "ALL" ? "active" : ""}" onclick="selectDrug('ALL')">All drugs <span class="cnt">${GENE_COUNT[S.gene].toLocaleString()}</span></button>`;
-    entries.forEach(([d, c]) => {
-      dh += `<button class="pill soft ${S.drug === d ? "active" : ""}" onclick="selectDrug('${d.replace(/'/g, "\\'")}')">${d} <span class="cnt">${c.toLocaleString()}</span></button>`;
-    });
-    dRow.innerHTML = dh;
-  } else {
-    dRow.style.display = "none";
+  const groupRow = document.getElementById("groupRow");
+  const groups = GENE_GROUPS[S.gene];
+  groupRow.replaceChildren();
+  if (!groups || groups.size < 2) {
+    groupRow.style.display = "none";
+    return;
+  }
+  groupRow.style.display = "flex";
+  const ar = S.gene === "AR";
+  const title = document.createElement("span");
+  title.className = "ctrl-label";
+  title.textContent = ar ? "Score status" : `Assayed Drug (${S.gene})`;
+  groupRow.append(title);
+  const keys = ar ? [AR_SCORED, AR_HOST, "Unscored"].filter(k => groups.has(k)) : [...groups.keys()];
+  for (const key of ["ALL", ...keys]) {
+    const button = document.createElement("button");
+    button.className = "pill soft" + (S.group === key ? " active" : "");
+    button.setAttribute("aria-pressed", String(S.group === key));
+    button.textContent = key === "ALL" ? (ar ? "All AR variants" : "All drugs") : key;
+    const count = document.createElement("span");
+    count.className = "cnt";
+    count.textContent = (key === "ALL" ? GENE_COUNT[S.gene] : groups.get(key)).toLocaleString();
+    button.append(count);
+    button.onclick = () => selectGroup(key);
+    groupRow.append(button);
   }
 }
 
@@ -1513,8 +1541,14 @@ function renderTierRow(scopedCounts) {
     `<span class="mono" style="margin-left:auto;font-size:12px;color:var(--muted);" id="liveMatchLabel"></span>`;
 }
 
-function selectGene(g) { S.gene = g; S.drug = "ALL"; S.page = 0; renderGeneAndDrugRows(); renderExplorer(); }
-function selectDrug(d) { S.drug = d; S.page = 0; renderGeneAndDrugRows(); renderExplorer(); }
+function selectGene(g) { S.gene = g; S.group = "ALL"; S.page = 0; renderGeneAndGroupRows(); renderExplorer(); }
+function selectGroup(group) {
+  S.group = group;
+  if (group === AR_HOST) S.cutoff = "ALL";
+  S.page = 0;
+  renderGeneAndGroupRows();
+  renderExplorer();
+}
 function selectTier(t) { S.tier = (S.tier === t && t !== "ALL") ? "ALL" : t; S.page = 0; renderExplorer(); }
 function setCutoff(c) { S.cutoff = c; S.page = 0; syncQuickPills(); renderExplorer(); }
 function toggleFlag(k) { S[k] = !S[k]; S.page = 0; syncQuickPills(); renderExplorer(); }
@@ -1539,23 +1573,28 @@ function setSortCol(col) {
   renderExplorer();
 }
 function syncQuickPills() {
+  for (const id of ["cutTop5", "cutTop50"]) {
+    const button = document.getElementById(id);
+    button.disabled = S.group === AR_HOST;
+    button.title = button.disabled ? "T878A has no SCALAR rank or percentile." : "";
+  }
   document.getElementById("cutAll").classList.toggle("active", S.cutoff === "ALL");
   document.getElementById("cutTop5").classList.toggle("active", S.cutoff === "TOP5");
   document.getElementById("cutTop50").classList.toggle("active", S.cutoff === "TOP50");
   document.getElementById("togClin").classList.toggle("active", S.onlyClin);
   document.getElementById("togBlind").classList.toggle("active", S.onlyBlind);
   document.getElementById("togSwitch").classList.toggle("active", S.onlySwitch);
-  const dirty = S.tier !== "ALL" || S.cutoff !== "ALL" || S.drug !== "ALL" || S.onlyClin || S.onlyBlind || S.onlySwitch || S.query.trim() !== "";
+  const dirty = S.tier !== "ALL" || S.cutoff !== "ALL" || S.group !== "ALL" || S.onlyClin || S.onlyBlind || S.onlySwitch || S.query.trim() !== "";
   document.getElementById("resetBtn").style.display = dirty ? "inline-flex" : "none";
 }
 function resetFilters() {
-  S.drug = "ALL"; S.tier = "ALL"; S.cutoff = "ALL"; S.query = "";
+  S.group = "ALL"; S.tier = "ALL"; S.cutoff = "ALL"; S.query = "";
   S.onlyClin = false; S.onlyBlind = false; S.onlySwitch = false; S.page = 0;
   document.getElementById("globalSearch").value = "";
   document.getElementById("clearSearchBtn").classList.remove("visible");
   document.getElementById("searchKbd").style.display = "block";
   syncQuickPills();
-  renderGeneAndDrugRows();
+  renderGeneAndGroupRows();
   renderExplorer();
 }
 function clearSearch() {
@@ -1568,28 +1607,28 @@ function clearSearch() {
 }
 function jumpVariant(gene, variant) {
   switchView("explorer");
-  S.gene = gene; S.drug = "ALL"; S.tier = "ALL"; S.cutoff = "ALL";
+  S.gene = gene; S.group = "ALL"; S.tier = "ALL"; S.cutoff = "ALL";
   S.onlyClin = false; S.onlyBlind = false; S.onlySwitch = false;
   S.query = variant; S.page = 0;
   document.getElementById("globalSearch").value = variant;
   document.getElementById("clearSearchBtn").classList.add("visible");
   document.getElementById("searchKbd").style.display = "none";
   syncQuickPills();
-  renderGeneAndDrugRows();
+  renderGeneAndGroupRows();
   renderExplorer();
   const idx = ROWS.findIndex(r => r[C.Gene] === gene && String(r[C.Variant]).toUpperCase() === variant.toUpperCase());
   if (idx >= 0) openDrawer(idx);
 }
 function batchExample() {
   switchView("explorer");
-  S.gene = "AR"; S.drug = "ALL"; S.tier = "ALL"; S.cutoff = "ALL";
+  S.gene = "AR"; S.group = "ALL"; S.tier = "ALL"; S.cutoff = "ALL";
   S.onlyClin = false; S.onlyBlind = false; S.onlySwitch = false;
   S.query = "L702H, H875Y, W742C"; S.page = 0;
   document.getElementById("globalSearch").value = S.query;
   document.getElementById("clearSearchBtn").classList.add("visible");
   document.getElementById("searchKbd").style.display = "none";
   syncQuickPills();
-  renderGeneAndDrugRows();
+  renderGeneAndGroupRows();
   renderExplorer();
 }
 
@@ -1613,7 +1652,7 @@ function runFilterAndCount() {
   for (let i = 0; i < ROWS.length; i++) {
     const r = ROWS[i];
     if (S.gene !== "ALL" && r[C.Gene] !== S.gene) continue;
-    if (S.drug !== "ALL" && r[C.Drug] !== S.drug) continue;
+    if (S.group !== "ALL" && explorerGroup(r) !== S.group) continue;
     if (!matchesQuery(r, S.query)) continue;
     if (S.cutoff === "TOP5" && !(r[C.SCALAR_Percentile] != null && Number(r[C.SCALAR_Percentile]) >= 95.0)) continue;
     if (S.cutoff === "TOP50" && !(r[C.SCALAR_Rank] != null && Number(r[C.SCALAR_Rank]) <= 50)) continue;
@@ -1668,12 +1707,14 @@ function renderContextNotices() {
       <span><strong>EGFR T790M</strong> is the gatekeeper co-mutant background profiled in SCALAR's paired PC-9 PEER-seq screens (not a tertiary osimertinib-escape entry). In Phase III AURA3, osimertinib clears T790M unless a tertiary escape mutation (C797S/G, L792H/F, G796S) emerges (15/15 co-retained).</span>
       <button class="btn outline" onclick="switchView('switches')">View EGFR T790M Switch Summary →</button>
     </div>`;
-  } else if (S.gene === "FGFR2" && S.drug === "ALL") {
+  } else if (S.gene === "AR" && S.group === AR_HOST) {
+    html = `<div class="info-banner"><span>LNCaP cells already carry <strong>AR T878A</strong>, so the enzalutamide screen could not score it. The chart shows observed clinical events.</span></div>`;
+  } else if (S.gene === "FGFR2" && S.group === "ALL") {
     html = `<div class="info-banner">
       <span>Showing both <strong>Pemigatinib</strong> (1,876) and <strong>Futibatinib</strong> (1,876) maps for <em>FGFR2</em>. Select a single drug above to inspect drug-specific ranks and avoid overlapping drugs on the codon track.</span>
       <div style="display:flex;gap:6px;">
-        <button class="btn outline" onclick="selectDrug('Pemigatinib')">Pemigatinib only</button>
-        <button class="btn outline" onclick="selectDrug('Futibatinib')">Futibatinib only</button>
+        <button class="btn outline" onclick="selectGroup('Pemigatinib')">Pemigatinib only</button>
+        <button class="btn outline" onclick="selectGroup('Futibatinib')">Futibatinib only</button>
       </div>
     </div>`;
   } else if (S.gene === "ABL1") {
@@ -1690,7 +1731,6 @@ function renderSequenceTrack() {
   if (S.gene === "ALL") { sec.style.display = "none"; return; }
   sec.style.display = "block";
 
-  const unrankedMode = (S.gene === "ABL1");
   const byCodon = new Map();
   let minC = Infinity, maxC = -Infinity, maxEv = 1;
   for (const idx of S.filtered) {
@@ -1716,9 +1756,11 @@ function renderSequenceTrack() {
     }
   }
 
-  const drugTxt = S.drug !== "ALL" ? ` · ${S.drug}` : "";
+  const hasHost = S.gene === "AR" && S.filtered.some(i => explorerGroup(ROWS[i]) === AR_HOST);
+  const unrankedMode = S.gene === "ABL1" || (hasHost && S.filtered.length === 1);
+  const groupTxt = S.group !== "ALL" ? ` · ${S.group}` : "";
   document.getElementById("trackTitle").innerHTML =
-    `<em>${S.gene}</em>${drugTxt} — ${GENE_DOMAIN[S.gene]} · y-axis: ${unrankedMode ? "Clinical events" : "SCALAR percentile"}`;
+    `<em>${S.gene}</em>${groupTxt} — ${GENE_DOMAIN[S.gene]} · y-axis: ${unrankedMode ? "Clinical events" : "SCALAR percentile"}`;
 
   const svg = document.getElementById("trackSvg");
   if (!byCodon.size) {
@@ -1726,7 +1768,7 @@ function renderSequenceTrack() {
     return;
   }
   if (maxC === minC) { minC -= 5; maxC += 5; }
-  const W = 1160, H = 162, padL = 42, padR = 22, padT = 22, padB = 28;
+  const W = 1160, H = 162, padL = 42, padR = 22, padT = hasHost && !unrankedMode ? 36 : 22, padB = 28;
   const pw = W - padL - padR, ph = H - padT - padB;
   const sx = c => padL + ((c - minC) / (maxC - minC)) * pw;
   const sy = v => unrankedMode
@@ -1761,29 +1803,31 @@ function renderSequenceTrack() {
   const labels = [];
   for (const it of items) {
     const x = sx(it.c);
-    const yVal = unrankedMode ? it.ev : (it.hasPct ? it.pct : 98);
-    const y = sy(yVal);
+    // Keep the host marker above the percentile axis instead of assigning a score.
+    const unscored = !it.hasPct && !unrankedMode;
+    const y = unscored ? 10 : sy(unrankedMode ? it.ev : it.pct);
     const tier = String(it.r[C.Module4_Evidence_Tier] || "");
     const col = tierDotColor(tier);
     const tn = tierNum(tier);
     const rad = tn === 1 ? Math.min(6.2, 3.8 + Math.log2(1 + it.ev) * 0.7) : (tn === 2 ? 3.8 : 2.3);
-    if (tn <= 2) {
-      m += `<line x1="${x.toFixed(1)}" y1="${sy(0) - 2}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity="0.34" stroke-width="${tn === 1 ? 1.3 : 0.9}" ${!it.hasPct && !unrankedMode ? 'stroke-dasharray="2,2"' : ""}/>`;
+    if (tn <= 2 && !unscored) {
+      m += `<line x1="${x.toFixed(1)}" y1="${sy(0) - 2}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity="0.34" stroke-width="${tn === 1 ? 1.3 : 0.9}"/>`;
     }
-    if (!it.hasPct && !unrankedMode) {
-      // Open diamond for unranked endogenous host hotspot (e.g. AR T878A)
+    if (unscored) {
+      const left = x > W - 145;
+      m += `<text x="${x + (left ? -10 : 10)}" y="${y + 3}" text-anchor="${left ? "end" : "start"}" fill="#101d26" font-size="10" font-weight="600" font-family="var(--font-mono)">${it.r[C.Variant]} · unranked</text>`;
       m += `<polygon points="${x.toFixed(1)},${(y-5.5).toFixed(1)} ${(x+5.5).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y+5.5).toFixed(1)} ${(x-5.5).toFixed(1)},${y.toFixed(1)}" fill="#fff" stroke="${col}" stroke-width="1.8" style="cursor:pointer;" onclick="openDrawer(${it.idx})" onmousemove="showTrackTip(event,${it.idx},${it.countAtCodon})" onmouseleave="hideTip()"/>`;
     } else {
       m += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="${tn <= 2 ? 0.92 : 0.52}" stroke="${tn === 1 ? "#fff" : "none"}" stroke-width="0.9" style="cursor:pointer;" onclick="openDrawer(${it.idx})" onmousemove="showTrackTip(event,${it.idx},${it.countAtCodon})" onmouseleave="hideTip()"/>`;
     }
-    if (tn === 1 && it.ev >= 1) labels.push({ x, y, v: it.r[C.Variant], ev: it.ev, hasPct: it.hasPct });
+    if (!unscored && tn === 1 && it.ev >= 1) labels.push({ x, y, v: it.r[C.Variant], ev: it.ev });
   }
   labels.sort((a, b) => b.ev - a.ev);
   const usedX = [];
   for (const lb of labels.slice(0, 11)) {
     if (usedX.some(ux => Math.abs(ux - lb.x) < 42)) continue;
     usedX.push(lb.x);
-    m += `<text x="${lb.x.toFixed(1)}" y="${Math.max(12, lb.y - 8).toFixed(1)}" text-anchor="middle" fill="#101d26" font-size="10" font-weight="600" font-family="var(--font-mono)" style="pointer-events:none;">${lb.v}${!lb.hasPct && !unrankedMode ? "*" : ""}</text>`;
+    m += `<text x="${lb.x.toFixed(1)}" y="${Math.max(12, lb.y - 8).toFixed(1)}" text-anchor="middle" fill="#101d26" font-size="10" font-weight="600" font-family="var(--font-mono)" style="pointer-events:none;">${lb.v}</text>`;
   }
   svg.innerHTML = m;
 }
@@ -1802,7 +1846,7 @@ function renderExplorerBody() {
   const start = S.page * S.pageSize;
   const slice = S.filtered.slice(start, start + S.pageSize);
   document.getElementById("liveMatchLabel").textContent =
-    `${total.toLocaleString()} entries${total ? ` · showing ${start + 1}–${Math.min(total, start + S.pageSize)}` : ""}`;
+    `${total.toLocaleString()} ${total === 1 ? "entry" : "entries"}${total ? ` · showing ${start + 1}–${Math.min(total, start + S.pageSize)}` : ""}`;
 
   const out = document.getElementById("explorerOutput");
   if (!total) {
@@ -1826,7 +1870,7 @@ function renderExplorerBody() {
               <th class="chk-cell" title="Select variants to compare side-by-side">✓</th>
               <th class="${sCls('gene')}" onclick="setSortCol('gene')">Target${sInd('gene')}</th>
               <th class="${sCls('variant')}" onclick="setSortCol('variant')">Variant${sInd('variant')}</th>
-              <th>Drug</th>
+              <th>${groupHeading(S.gene === "AR", S.gene === "ALL")}</th>
               <th class="num ${sCls('rank')}" onclick="setSortCol('rank')">Rank${sInd('rank')}</th>
               <th class="num ${sCls('pct')}" onclick="setSortCol('pct')">Percentile${sInd('pct')}</th>
               <th class="num ${sCls('events')}" onclick="setSortCol('events')">Events${sInd('events')}</th>
@@ -1852,7 +1896,7 @@ function renderExplorerBody() {
                 <td class="chk-cell" onclick="event.stopPropagation()"><input type="checkbox" ${isPin ? "checked" : ""} onchange="togglePin(${idx})" aria-label="Select ${r[C.Gene]} ${r[C.Variant]}" /></td>
                 <td><span class="gene-cell ${isCore ? "" : "bound"}">${r[C.Gene]}</span></td>
                 <td><span class="var-name">${r[C.Variant]}</span><span class="hgvs-sub">${r[C.HGVS_p] || ""}</span></td>
-                <td style="color:var(--ink-2);white-space:nowrap;">${r[C.Drug]}</td>
+                <td style="color:var(--ink-2);white-space:nowrap;">${explorerGroup(r)}</td>
                 <td class="num">${rk != null ? "#" + Math.round(rk) : "—"}</td>
                 <td class="num">${pct != null ? `<div class="bar-inline"><div class="bar-track"><div class="bar-fill ${pct >= 95 ? "high" : ""}" style="width:${pct}%"></div></div><span style="width:42px;text-align:right;font-size:11.5px;">${Number(pct).toFixed(1)}%</span></div>` : `<span style="color:var(--muted);">Unranked</span>`}</td>
                 <td class="num" style="font-weight:${ev > 0 ? 600 : 400};color:${ev > 0 ? "var(--crimson)" : "var(--muted)"};">${ev}</td>
@@ -1882,7 +1926,7 @@ function renderExplorerBody() {
             </div>
             <span class="tag ${tierTagClass(tier)}">${tierShort(tier)}</span>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${r[C.Drug]} · ${r[C.HGVS_p] || ""}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${explorerGroup(r)} · ${r[C.HGVS_p] || ""}</div>
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;" class="mono">
             <span>Rank ${rk != null ? "#" + Math.round(rk) : "Unranked"}</span>
             <span>Events: <strong style="color:${Number(r[C.Clinical_Events]) > 0 ? "var(--crimson)" : "var(--muted)"}">${r[C.Clinical_Events]}</strong></span>
@@ -1938,7 +1982,7 @@ function openCompareModal() {
         <thead>
           <tr>
             <th>Variant</th>
-            <th>Drug</th>
+            <th>${groupHeading(rows.every(r => r[C.Gene] === "AR"), rows.some(r => r[C.Gene] === "AR"))}</th>
             <th>Tier</th>
             <th class="num">Rank / Pct</th>
             <th class="num">Events</th>
@@ -1949,7 +1993,7 @@ function openCompareModal() {
         <tbody>
           ${rows.map(r => `<tr>
             <td><span class="gene-cell ${CORE_GENES.has(r[C.Gene]) ? "" : "bound"}">${r[C.Gene]}</span> <span class="var-name">${r[C.Variant]}</span></td>
-            <td>${r[C.Drug]}</td>
+            <td>${explorerGroup(r)}</td>
             <td><span class="tag ${tierTagClass(r[C.Module4_Evidence_Tier])}">${tierShort(r[C.Module4_Evidence_Tier])}</span></td>
             <td class="num">${r[C.SCALAR_Rank] != null ? `#${Math.round(r[C.SCALAR_Rank])} (${Number(r[C.SCALAR_Percentile]).toFixed(1)}%)` : "Unranked"}</td>
             <td class="num" style="font-weight:600;">${r[C.Clinical_Events]}</td>
@@ -1971,7 +2015,7 @@ function copyMtbSummary() {
   S.pinned.forEach(idx => {
     const r = ROWS[idx];
     const rk = r[C.SCALAR_Rank] != null ? `#${Math.round(r[C.SCALAR_Rank])} (${Number(r[C.SCALAR_Percentile]).toFixed(1)}th pct)` : "Unranked";
-    lines.push(`- ${r[C.Gene]} ${r[C.Variant]} (${r[C.HGVS_p]}) | ${r[C.Drug]} | ${tierShort(r[C.Module4_Evidence_Tier])} | ${rk} | Events: ${r[C.Clinical_Events]} | Context: ${r[C.Host_BlindSpot_Flag]} | Switch: ${r[C.Collateral_Sensitivity_Hint]}`);
+    lines.push(`- ${r[C.Gene]} ${r[C.Variant]} (${r[C.HGVS_p]}) | ${explorerGroup(r)} | ${tierShort(r[C.Module4_Evidence_Tier])} | ${rk} | Events: ${r[C.Clinical_Events]} | Context: ${r[C.Host_BlindSpot_Flag]} | Switch: ${r[C.Collateral_Sensitivity_Hint]}`);
   });
   lines.push("Note: Functional scores are for research/triage support only and do not justify discontinuing active therapy alone.");
   navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(`Copied summary for ${S.pinned.length} selected variants`));
@@ -2091,7 +2135,7 @@ function openDrawer(idx) {
       <span class="var-name" style="font-size:19px;">${r[C.Variant]}</span>
       <span class="tag ${tierTagClass(tier)}">${tierShort(tier)}</span>
     </div>
-    <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${r[C.HGVS_p] || ""} · ${TRANSCRIPT_MAP[g] || ""} · <strong>${r[C.Drug]}</strong></div>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${r[C.HGVS_p] || ""} · ${TRANSCRIPT_MAP[g] || ""} · <strong>${explorerGroup(r)}</strong></div>
   `;
 
   document.getElementById("drawerBody").innerHTML = `
@@ -2109,6 +2153,9 @@ function openDrawer(idx) {
     <div class="dl-grid">
       <div class="dl-item"><div class="k">Assay Qualification</div><div class="v">${qcStr}<div class="mono" style="font-size:11.5px;color:var(--brand);margin-top:2px;">${snrTxt}</div></div></div>
       <div class="dl-item"><div class="k">Evidence Tier</div><div class="v">${tier}</div></div>
+      ${g === "AR" ? `
+        <div class="dl-item" style="grid-column:1/-1;"><div class="k">Functional screen</div><div class="v">${explorerGroup(r) === AR_HOST ? "LNCaP cells already carry T878A, so the enzalutamide screen could not score this variant." : "LNCaP cells with and without enzalutamide."}</div></div>
+        <div class="dl-item" style="grid-column:1/-1;"><div class="k">Clinical drug context</div><div class="v">${r[C.Drug]}</div></div>` : ""}
       <div class="dl-item" style="grid-column:1/-1;"><div class="k">Observed Clinical Evidence</div><div class="v">${r[C.Clinical_Evidence]}</div></div>
       <div class="dl-item" style="grid-column:1/-1;"><div class="k">Calibration Basis</div><div class="v" style="font-weight:500;">${plainRegime(r[C.Module2_Regime])}</div></div>
     </div>
@@ -2158,7 +2205,7 @@ function closeOverlays() {
 function copySingleSummary() {
   if (activeDrawerIdx < 0) return;
   const r = ROWS[activeDrawerIdx];
-  const txt = `SCALAR Atlas | ${r[C.Gene]} ${r[C.Variant]} (${r[C.HGVS_p]}) — ${r[C.Drug]} | ${r[C.Module4_Evidence_Tier]} | Rank: ${r[C.SCALAR_Rank] != null ? "#" + Math.round(r[C.SCALAR_Rank]) : "Unranked"} (${r[C.SCALAR_Percentile] != null ? Number(r[C.SCALAR_Percentile]).toFixed(1) + "th pct" : "N/A"}) | Clinical: ${r[C.Clinical_Evidence]} | Context: ${r[C.Host_BlindSpot_Flag]} | Switch: ${r[C.Collateral_Sensitivity_Hint]}`;
+  const txt = `SCALAR Atlas | ${r[C.Gene]} ${r[C.Variant]} (${r[C.HGVS_p]}) — ${explorerGroup(r)} | ${r[C.Module4_Evidence_Tier]} | Rank: ${r[C.SCALAR_Rank] != null ? "#" + Math.round(r[C.SCALAR_Rank]) : "Unranked"} (${r[C.SCALAR_Percentile] != null ? Number(r[C.SCALAR_Percentile]).toFixed(1) + "th pct" : "N/A"}) | Clinical: ${r[C.Clinical_Evidence]} | Context: ${r[C.Host_BlindSpot_Flag]} | Switch: ${r[C.Collateral_Sensitivity_Hint]}`;
   navigator.clipboard.writeText(txt).then(() => showToast("Clinical variant summary copied"));
 }
 
@@ -2806,7 +2853,7 @@ function posTip(e) {
 }
 function showTrackTip(e, idx, nAtCodon) {
   const r = ROWS[idx];
-  tip.innerHTML = `<strong>${r[C.Gene]} ${r[C.Variant]}</strong> (${r[C.Drug]})<br/>Rank: ${r[C.SCALAR_Rank] != null ? "#" + Math.round(r[C.SCALAR_Rank]) : "Unranked"} · Events: ${r[C.Clinical_Events]} · ${tierShort(r[C.Module4_Evidence_Tier])}${nAtCodon > 1 ? `<br/><span style="color:#cbd5e1;font-size:11px;">Showing top-priority entry of ${nAtCodon} at codon ${ROW_CODON[idx]}</span>` : ""}`;
+  tip.innerHTML = `<strong>${r[C.Gene]} ${r[C.Variant]}</strong> (${explorerGroup(r)})<br/>Rank: ${r[C.SCALAR_Rank] != null ? "#" + Math.round(r[C.SCALAR_Rank]) : "Unranked"} · Events: ${r[C.Clinical_Events]} · ${tierShort(r[C.Module4_Evidence_Tier])}${nAtCodon > 1 ? `<br/><span style="color:#cbd5e1;font-size:11px;">Showing top-priority entry of ${nAtCodon} at codon ${ROW_CODON[idx]}</span>` : ""}`;
   posTip(e); tip.classList.add("show");
 }
 function showHmTip(e, enc) {
@@ -2838,15 +2885,15 @@ document.getElementById("globalSearch").addEventListener("input", e => {
     const matchedGene = GENE_ORDER.find(g => g.toUpperCase() === firstTok);
     if (matchedGene && S.gene !== matchedGene) {
       S.gene = matchedGene;
-      S.drug = "ALL";
-      renderGeneAndDrugRows();
+      S.group = "ALL";
+      renderGeneAndGroupRows();
     } else if (!matchedGene && S.gene !== "ALL" && !val.includes(",") && !val.includes(";")) {
       // Check if current gene has any match; if 0, seamlessly broaden to All 8!
       const hasInCur = ROWS.some(r => r[C.Gene] === S.gene && matchesQuery(r, val));
       if (!hasInCur) {
         S.gene = "ALL";
-        S.drug = "ALL";
-        renderGeneAndDrugRows();
+        S.group = "ALL";
+        renderGeneAndGroupRows();
       }
     }
   }
@@ -2865,7 +2912,7 @@ document.addEventListener("keydown", e => {
 });
 
 // ==================== BOOTSTRAP ====================
-renderGeneAndDrugRows();
+renderGeneAndGroupRows();
 renderExplorer();
 renderOverviewWidgets();
 renderHeatmaps();
