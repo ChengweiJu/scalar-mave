@@ -1,4 +1,4 @@
-"""SCALAR: Saturation-map CALibration of Allelic Recurrence."""
+"""Statistical API for SCALAR (Selection-Calibrated Landscape of Acquired Resistance)."""
 
 from scalar.core import (
     CalibrationOutput,
@@ -11,8 +11,8 @@ from scalar.core import (
     rank_normal,
     self_check,
 )
+from scalar_mave import __version__ as __version__
 
-__version__ = "0.1.0"
 __all__ = [
     "CalibrationOutput",
     "analytical_spearman_ceiling",

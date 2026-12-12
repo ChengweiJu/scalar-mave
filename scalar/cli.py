@@ -4,35 +4,24 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 import pandas as pd
 
 from scalar.core import calibrate, self_check
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        prog="scalar-mave",
-        description="SCALAR: Saturation-map CALibration of Allelic Recurrence",
-    )
-    sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("self-check", help="Run synthetic parameter-recovery self-check under r=-0.875 collinearity")
+def main(argv=None) -> int:
+    """Keep python -m scalar.cli working with the shared parser."""
+    from scalar_mave.cli import main as cli_main
 
-    cal_p = sub.add_parser("calibrate", help="Calibrate a MAVE CSV table against clinical allele counts")
-    cal_p.add_argument("--input", required=True, type=Path, help="Input CSV with mutability, viability, drug score and counts")
-    cal_p.add_argument("--outcome", required=True, help="Clinical patient count column (e.g. n_patients_enz)")
-    cal_p.add_argument("--at-risk", required=True, type=int, help="Informative cohort size at risk")
-    cal_p.add_argument("--mu-col", default="mu", help="Mutational supply column (default: mu)")
-    cal_p.add_argument("--function-col", default="function_score", help="Baseline viability column (default: function_score)")
-    cal_p.add_argument("--drug-col", default=None, help="Raw drug score column (default: drug_score or enz_score)")
-    cal_p.add_argument("--output", required=True, type=Path, help="Output CSV of calibrated amino-acid predictions")
+    return cli_main(argv)
 
-    args = parser.parse_args()
-    if args.cmd == "self-check":
+
+def run_analysis(args: argparse.Namespace) -> None:
+    if args.command == "self-check":
         metrics = self_check()
         print("SCALAR self-check passed:", json.dumps(metrics, indent=2))
-    elif args.cmd == "calibrate":
+    elif args.command == "calibrate":
         df = pd.read_csv(args.input)
         if "consequence" in df.columns:
             df = df[df["consequence"] == "missense"].copy()
@@ -48,8 +37,10 @@ def main() -> None:
             drug_col=drug_col,
         )
         out.aa_predictions.to_csv(args.output, index=False)
-        print(f"Wrote {len(out.aa_predictions)} calibrated amino-acid rankings to {args.output} (AUC={out.auc:.3f})")
+        print(
+            f"Wrote {len(out.aa_predictions)} calibrated amino-acid rankings to {args.output} (AUC={out.auc:.3f})"
+        )
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
